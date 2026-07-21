@@ -31,7 +31,6 @@
 <script type="text/babel" data-presets="react" data-type="module">
 const { useRef, useEffect, useState, useCallback } = React;
 
-
 const C = {
   sky: "#5c94fc", skyDeep: "#3a6bd6",
   ground: "#c84c0c", groundTop: "#e45c10",
@@ -55,7 +54,6 @@ const GRAVITY = 0.55;
 const JUMP_V = -11;
 const FLAG_X = 3200;
 
-// ── 分岔口 ──
 const FORKS = [
   { x: 560, title: "高中畢業", prompt: "第一步要往哪走?",
     up: { key: "study", label: "升學", tag: "學術" },
@@ -68,13 +66,10 @@ const FORKS = [
     down: { key: "explore", label: "探索改變", tag: "開拓" } },
 ];
 
-// ── 每個選擇 = 一個專屬區段: 有自己的荊棘(障礙)與技能 ──
-// 障礙不會死, 但碰到會被彈開並短暫減速(體現這條路的阻力)
-// 高處技能常需跳過障礙才拿得到 —— 荊棘與收穫綁在一起
 const SEGMENTS = {
-  study: { // 升學: 課業壓力密集, 靠跳躍熬過
+  study: {
     theme: "課業的高牆",
-    chaser: { name: "升學壓力", color: "#4060fc", edge: "#80a0ff", style: "steady", shape: "grid" }, // 穩步逼近
+    chaser: { name: "升學壓力", color: "#4060fc", edge: "#80a0ff", style: "steady", shape: "grid" },
     blocks: [
       { dx: 180, y: GROUND_Y - 100, skill: "學位", color: "#4890fc" },
       { dx: 420, y: GROUND_Y - 132, skill: "知識", color: "#48b0fc" },
@@ -82,11 +77,12 @@ const SEGMENTS = {
     foes: [
       { dx: 100, kind: "spike", note: "考試" },
       { dx: 320, kind: "goomba", note: "報告", vx: -0.5 },
+      { dx: 220, kind: "bat", note: "作弊誘惑", vx: -0.8, vy: 0.4, y0: GROUND_Y - 90 }, // 新增：作弊蝙蝠
     ],
   },
-  work: { // 就業: 職場競爭者多, 會走動
+  work: { 
     theme: "職場的擠壓",
-    chaser: { name: "就業競爭", color: "#0080a0", edge: "#40d0f0", style: "surge", shape: "wave" }, // 一波波湧來
+    chaser: { name: "就業競爭", color: "#0080a0", edge: "#40d0f0", style: "surge", shape: "wave" }, 
     blocks: [
       { dx: 160, y: GROUND_Y - 96, skill: "經驗", color: "#00a800" },
       { dx: 430, y: GROUND_Y - 124, skill: "實戰力", color: "#40c840" },
@@ -94,11 +90,12 @@ const SEGMENTS = {
     foes: [
       { dx: 90, kind: "goomba", note: "競爭", vx: -0.7 },
       { dx: 300, kind: "goomba", note: "加班", vx: -0.5 },
+      { dx: 220, kind: "bat", note: "賭博", vx: -0.8, vy: 0.6, y0: GROUND_Y - 90 }, 
     ],
   },
-  climb: { // 深造/管理: 高牆更高, 但收穫也高
+  climb: { 
     theme: "專業的陡坡",
-    chaser: { name: "深造內卷", color: "#8020c0", edge: "#c060ff", style: "accel", shape: "spiral" }, // 越追越快
+    chaser: { name: "深造內卷", color: "#8020c0", edge: "#c060ff", style: "accel", shape: "spiral" }, 
     blocks: [
       { dx: 150, y: GROUND_Y - 104, skill: "專精", color: "#a840fc" },
       { dx: 400, y: GROUND_Y - 140, skill: "領導", color: "#fc9c00" },
@@ -107,11 +104,12 @@ const SEGMENTS = {
       { dx: 80, kind: "spike", note: "門檻" },
       { dx: 260, kind: "spike", note: "責任" },
       { dx: 460, kind: "goomba", note: "內卷", vx: -0.6 },
+      { dx: 350, kind: "bat", note: "捷徑誘惑", vx: -0.9, vy: 0.5, y0: GROUND_Y - 100 }, // 新增：捷徑蝙蝠
     ],
   },
-  venture: { // 創業/自由: 起伏最大, 障礙密, 但技能珍貴
+  venture: { 
     theme: "未知的荒野",
-    chaser: { name: "創業風險", color: "#c02020", edge: "#ff6040", style: "lunge", shape: "jaws" }, // 突然猛撲
+    chaser: { name: "創業風險", color: "#c02020", edge: "#ff6040", style: "lunge", shape: "jaws" }, 
     blocks: [
       { dx: 150, y: GROUND_Y - 100, skill: "膽識", color: "#fc5410" },
       { dx: 380, y: GROUND_Y - 138, skill: "彈性", color: "#00d0d0" },
@@ -120,22 +118,24 @@ const SEGMENTS = {
       { dx: 70, kind: "goomba", note: "風險", vx: -0.9 },
       { dx: 240, kind: "spike", note: "資金" },
       { dx: 430, kind: "goomba", note: "失敗", vx: -0.8 },
+      { dx: 250, kind: "bat", note: "毒品", vx: -1.0, vy: 0.5, y0: GROUND_Y - 110 }, 
     ],
   },
-  root: { // 穩定深耕: 障礙少, 平順
+  root: { 
     theme: "熟悉的道路",
-    chaser: { name: "安逸倦怠", color: "#607080", edge: "#a0b0c0", style: "slow", shape: "blob" }, // 溫吞緩慢
+    chaser: { name: "安逸倦怠", color: "#607080", edge: "#a0b0c0", style: "slow", shape: "blob" }, 
     blocks: [
       { dx: 160, y: GROUND_Y - 96, skill: "沉穩", color: "#8890a0" },
       { dx: 420, y: GROUND_Y - 120, skill: "口碑", color: "#fcd800" },
     ],
     foes: [
       { dx: 200, kind: "goomba", note: "倦怠", vx: -0.4 },
+      { dx: 340, kind: "bat", note: "消費主義", vx: -0.7, vy: 0.3, y0: GROUND_Y - 80 }, // 新增：消費主義蝙蝠
     ],
   },
-  explore: { // 探索改變: 障礙多變, 收穫獨特
+  explore: { 
     theme: "轉彎的岔路",
-    chaser: { name: "未知變數", color: "#c040a0", edge: "#ff70d0", style: "erratic", shape: "eyes" }, // 忽快忽慢
+    chaser: { name: "未知變數", color: "#c040a0", edge: "#ff70d0", style: "erratic", shape: "eyes" }, 
     blocks: [
       { dx: 150, y: GROUND_Y - 102, skill: "創意", color: "#fc74b4" },
       { dx: 400, y: GROUND_Y - 136, skill: "格局", color: "#f8f8f8" },
@@ -144,11 +144,11 @@ const SEGMENTS = {
       { dx: 90, kind: "spike", note: "不確定" },
       { dx: 280, kind: "goomba", note: "質疑", vx: -0.7 },
       { dx: 450, kind: "spike", note: "歸零" },
+      { dx: 180, kind: "bat", note: "詐騙陷阱", vx: -1.0, vy: 0.6, y0: GROUND_Y - 95 }, // 新增：詐騙蝙蝠
     ],
   },
 };
 
-// 區段起點 x (第 n 段從此開始鋪設)
 const SEG_START = [700, 1550, 2450];
 
 function genNPCs() {
@@ -167,43 +167,23 @@ function assess(path, coins, skills, caughtCount) {
   const tags = path.map((_, i) => (path[i].tag));
   const key = tags.join("·");
 
-  // 每種人生的稱號 + 一句核心人生哲思(結語)
   const persona = {
-    "學術·精進·穩健": { title: "深耕型專家",
-      soul: "你把一生獻給一件事, 磨到極致。世界喧囂, 而你選擇了深度——那是最難、也最踏實的一條路。" },
-    "學術·精進·開拓": { title: "跨界學者",
-      soul: "你不甘困在象牙塔裡, 把學問帶到未曾有人踏足的地方。真正的智慧, 從來不怕越界。" },
-    "學術·冒險·穩健": { title: "務實創新者",
-      soul: "你用厚實的學養撐起大膽的夢, 敢想也敢落地。這世上最珍貴的, 正是能把理想活成日常的人。" },
-    "學術·冒險·開拓": { title: "先驅開創者",
-      soul: "你把所學全押在未知上, 走一條沒有地圖的路。先行者總是孤獨的, 但也只有你, 看過那樣的風景。" },
-    "務實·精進·穩健": { title: "實力派中堅",
-      soul: "沒有華麗的起點, 你靠一步一腳印把自己磨成可靠。真本事不會說謊, 而你, 全是真的。" },
-    "務實·精進·開拓": { title: "成長型領袖",
-      soul: "你在實戰裡不斷把自己重寫, 從跟隨走到帶領。人生的高度, 是被一次次選擇撐起來的。" },
-    "務實·冒險·穩健": { title: "白手起家者",
-      soul: "沒有靠山, 你把膽識當本錢, 硬是走出一條路。這種成功不靠運氣, 靠的是敢賭上自己。" },
-    "務實·冒險·開拓": { title: "自由靈魂",
-      soul: "你拒絕被任何人定義, 憑直覺與勇氣活成自己的樣子。不求最穩、不求最好, 只求最像你自己。" },
+    "學術·精進·穩健": { title: "深耕型專家", soul: "你把一生獻給一件事, 磨到極致。世界喧囂, 而你選擇了深度——那是最難、也最踏實的一條路。" },
+    "學術·精進·開拓": { title: "跨界學者", soul: "你不甘困在象牙塔裡, 把學問帶到未曾有人踏足的地方。真正的智慧, 從來不怕越界。" },
+    "學術·冒險·穩健": { title: "務實創新者", soul: "你用厚實的學養撐起大膽的夢, 敢想也敢落地。這世上最珍貴的, 正是能把理想活成日常的人。" },
+    "學術·冒險·開拓": { title: "先驅開創者", soul: "你把所學全押在未知上, 走一條沒有地圖的路。先行者總是孤獨的, 但也只有你, 看過那樣的風景。" },
+    "務實·精進·穩健": { title: "實力派中堅", soul: "沒有華麗的起點, 你靠一步一腳印把自己磨成可靠。真本事不會說謊, 而你, 全是真的。" },
+    "務實·精進·開拓": { title: "成長型領袖", soul: "你在實戰裡不斷把自己重寫, 從跟隨走到帶領。人生的高度, 是被一次次選擇撐起來的。" },
+    "務實·冒險·穩健": { title: "白手起家者", soul: "沒有靠山, 你把膽識當本錢, 硬是走出一條路。這種成功不靠運氣, 靠的是敢賭上自己。" },
+    "務實·冒險·開拓": { title: "自由靈魂", soul: "你拒絕被任何人定義, 憑直覺與勇氣活成自己的樣子。不求最穩、不求最好, 只求最像你自己。" },
   };
   const base = persona[key] || { title: "獨特旅人", soul: "你走了一條只屬於你自己的路——沒有範本, 無從複製。" };
 
-  // ── 動態拼接: 開篇(走過的路) ──
-  const pathStory = {
-    "學術": "你選擇走進校園, 在課業的高牆前一次次縱身躍過, 用知識為自己鋪路。",
-    "務實": "你早早踏入社會, 在職場的擠壓裡摸爬滾打, 把每一分經驗都換成本事。",
-  };
-  const midStory = {
-    "精進": "後來你選擇往更深處走, 在專業的陡坡上不斷攀登, 也扛起了更重的責任。",
-    "冒險": "後來你選擇縱身一躍, 闖進未知的荒野, 把安穩拋在身後, 只為活得更盡興。",
-  };
-  const lateStory = {
-    "穩健": "步入中年, 你選擇守住已有的一切, 把根扎得更深, 靜靜等待時間開花。",
-    "開拓": "步入中年, 你依然不肯停下, 選擇繼續尋找新的可能——有些人, 天生就為遠方而活。",
-  };
+  const pathStory = { "學術": "你選擇走進校園, 在課業的高牆前一次次縱身躍過, 用知識為自己鋪路。", "務實": "你早早踏入社會, 在職場的擠壓裡摸爬 বাগ, 把每一分經驗都換成本事。" };
+  const midStory = { "精進": "後來你選擇往更深處走, 在專業的陡坡上不斷攀登, 也扛起了更重的責任。", "冒險": "後來你選擇縱身一躍, 闖進未知的荒野, 把安穩拋在身後, 只為活得更盡興。" };
+  const lateStory = { "穩健": "步入中年, 你選擇守住已有的一切, 把根扎得更深, 靜靜等待時間開花。", "開拓": "步入中年, 你依然不肯停下, 選擇繼續尋找新的可能——有些人, 天生就為遠方而活。" };
   const opening = (pathStory[tags[0]] || "") + " " + (midStory[tags[1]] || "") + " " + (lateStory[tags[2]] || "");
 
-  // ── 收穫(技能) ──
   let harvest;
   const n = skills.length;
   if (n === 0) harvest = "這一路你走得匆忙, 沒能停下來好好積累什麼——但也許, 經歷本身就是收穫。";
@@ -211,46 +191,29 @@ function assess(path, coins, skills, caughtCount) {
   else if (n <= 4) harvest = "你一路採擷, 練就了「" + skills.join("、") + "」——這些能力, 會在往後的日子裡一次次派上用場。";
   else harvest = "你幾乎不放過任何成長的機會, 集齊了「" + skills.join("、") + "」, 行囊滿滿, 底氣十足。";
 
-  // ── 機會(金幣) ──
   let luck;
   if (coins >= 20) luck = "沿途 " + coins + " 個機會, 你幾乎一個不落地牢牢抓住, 命運待你不薄, 你也不負命運。";
   else if (coins >= 10) luck = "你把握住了 " + coins + " 個機會, 有得有失, 但總算沒有辜負太多。";
   else luck = "只抓住了 " + coins + " 個機會——有些擦身而過的緣分, 也許就再也回不來了。";
 
-  // ── 歷練(被壓力追上) ──
   let trial;
   if (caughtCount === 0) trial = "最難得的是, 你始終走在壓力之前, 從容不迫。這份定力, 比任何成就都稀有。";
   else if (caughtCount <= 2) trial = "壓力曾幾度追上你, 但你都咬牙站穩、重新出發——跌倒不可怕, 爬起來才算數。";
   else if (caughtCount <= 5) trial = "這一路壓力數度將你吞沒, 走得有些倉皇。回頭看, 或許有些時刻本可以更沉著。";
   else trial = "你屢屢被壓力壓垮, 這趟人生走得相當狼狽。但你終究走到了這裡——這件事本身, 就值得敬佩。";
 
-  // 完整人生自述
   const narrative = opening + "\n\n" + harvest + " " + luck + "\n\n" + trial + "\n\n" + base.soul;
-
   const coinScore = coins * 3;
   const skillScore = skills.length * 25;
   const baseScore = 100;
   const caughtPenalty = caughtCount * 15;
   const score = Math.max(0, coinScore + skillScore + baseScore - caughtPenalty);
 
-  // 保留簡短從容度(給資料欄用)
-  let composure;
-  if (caughtCount === 0) composure = "從容不迫";
-  else if (caughtCount <= 2) composure = "跌而復起";
-  else if (caughtCount <= 5) composure = "有些倉皇";
-  else composure = "相當狼狽";
-
-  return { ...base, score, tags, coins, skills, caughtCount, composure, caughtPenalty, narrative };
+  return { ...base, score, tags, coins, skills, caughtCount, caughtPenalty, narrative };
 }
 
-// ─────────────── 音效 / 音樂引擎 (Web Audio, 免外部檔案) ───────────────
 const Sound = {
-  ctx: null,
-  master: null,
-  musicOn: true,
-  sfxOn: true,
-  musicTimer: null,
-  musicStep: 0,
+  ctx: null, master: null, musicOn: true, sfxOn: true, musicTimer: null, musicStep: 0,
   init() {
     if (this.ctx) return;
     try {
@@ -261,7 +224,6 @@ const Sound = {
     } catch (e) { this.ctx = null; }
   },
   resume() { if (this.ctx && this.ctx.state === "suspended") this.ctx.resume(); },
-  // 單一音符
   tone(freq, dur, type = "square", vol = 0.2, when = 0, glideTo = null) {
     if (!this.ctx || !this.sfxOn) return;
     const t = this.ctx.currentTime + when;
@@ -276,7 +238,6 @@ const Sound = {
     osc.connect(g); g.connect(this.master);
     osc.start(t); osc.stop(t + dur + 0.02);
   },
-  // 事件音效
   coin() { this.tone(988, 0.08, "square", 0.15); this.tone(1319, 0.1, "square", 0.15, 0.05); },
   skill() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.12, "triangle", 0.2, i * 0.06)); },
   jump() { this.tone(320, 0.12, "square", 0.12, 0, 620); },
@@ -284,14 +245,9 @@ const Sound = {
   hit() { this.tone(200, 0.18, "sawtooth", 0.18, 0, 90); this.tone(140, 0.25, "square", 0.14, 0.02, 70); },
   fork() { [523, 587, 659].forEach((f, i) => this.tone(f, 0.15, "triangle", 0.16, i * 0.08)); },
   finish() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.3, "triangle", 0.22, i * 0.12)); },
-  // 背景音樂: 舒緩、略帶感懷的循環旋律(象徵人生流轉)
   startMusic() {
     if (!this.ctx || !this.musicOn || this.musicTimer) return;
-    // 一段柔和的小調音階旋律 (A小調感)
-    const melody = [
-      440, 523, 659, 587, 523, 440, 392, 440,
-      523, 659, 784, 659, 587, 523, 440, 392,
-    ];
+    const melody = [440, 523, 659, 587, 523, 440, 392, 440, 523, 659, 784, 659, 587, 523, 440, 392];
     const bass = [220, 0, 262, 0, 196, 0, 220, 0];
     this.musicStep = 0;
     const beat = 0.42;
@@ -333,7 +289,6 @@ function CareerQuest() {
   const toggleMusic = () => { const on = !musicOn; setMusicOn(on); Sound.setMusic(on); };
   const toggleSfx = () => { const on = !sfxOn; setSfxOn(on); Sound.setSfx(on); };
 
-
   const initWorld = useCallback(() => {
     stateRef.current = {
       camX: 100 - W * 0.45,
@@ -349,14 +304,14 @@ function CareerQuest() {
       theme: "起點·踏上旅途",
       t: 0,
       bump: null,
-      stamina: 100,      // 精力: 快跑/硬闖會消耗, 撿金幣回復
-      wallX: -200,       // 追趕怪物起始世界座標(在英雄後方)
-      segT: 0,           // 當前路段的計時(供怪物追法用)
-      chaser: { name: "時間壓力", color: "#5a1080", edge: "#c840fc", style: "steady", shape: "grid" }, // 起點: 通用的時間壓力
-      caught: 0,         // 被追上的無敵/閃爍計時
-      caughtCount: 0,    // 被追上的總次數(記入結局總評)
-      easeBack: 0,       // 被追上後怪物平滑後退的計時
-      shakeT: 0,         // 怪物逼近時的畫面震動
+      stamina: 100,
+      wallX: -200,
+      segT: 0,
+      chaser: { name: "時間壓力", color: "#5a1080", edge: "#c840fc", style: "steady", shape: "grid" },
+      caught: 0,
+      caughtCount: 0,
+      easeBack: 0,
+      shakeT: 0,
     };
   }, []);
 
@@ -372,23 +327,21 @@ function CareerQuest() {
     Sound.fork();
     const seg = SEGMENTS[opt.key];
     const base = SEG_START[s.nextFork];
-    // 技能磚塊 (帶著自己的荊棘)
     seg.blocks.forEach((b) => s.blocks.push({ x: base + b.dx, y: b.y, skill: b.skill, color: b.color, hit: false }));
-    // 荊棘 / 障礙 (height = 實體高度, 都設得低, 一跳就能繞過)
+    
     seg.foes.forEach((f) => {
-      const height = f.kind === "spike" ? 20 : 24;
+      const height = f.kind === "spike" ? 20 : (f.kind === "bat" ? 16 : 24);
       s.foes.push({
-        x: base + f.dx, y: GROUND_Y - height, height,
-        kind: f.kind, note: f.note, vx: f.vx || 0, x0: base + f.dx,
+        x: base + f.dx, y: f.y0 || (GROUND_Y - height), height,
+        kind: f.kind, note: f.note, vx: f.vx || 0, vy: f.vy || 0, x0: base + f.dx, y0: f.y0 || (GROUND_Y - height)
       });
     });
-    // 沿途金幣 (在障礙之間, 鼓勵冒險)
+    
     for (let i = 0; i < 8; i++) s.coins.push({ x: base + 60 + i * 55, y: GROUND_Y - 64 - (i % 3) * 22, got: false });
     s.theme = seg.theme;
-    // 切換這條路專屬的追趕怪物
     if (seg.chaser) {
       s.chaser = seg.chaser;
-      s.segT = 0; // 重置路段計時, 讓新怪物的追法從頭開始
+      s.segT = 0;
       s.bump = { msg: "新的追兵: " + seg.chaser.name, life: 70, x: s.hero.x + 60, good: false };
     }
     s.nextFork++;
@@ -417,42 +370,32 @@ function CareerQuest() {
     const loop = () => {
       const s = stateRef.current;
       const h = s.hero;
-      // 暫停: 只重繪靜止畫面, 不推進世界
       if (pausedRef.current) { draw(ctx, s); raf = requestAnimationFrame(loop); return; }
       s.t++;
-      // 英雄基礎前進速度(被挫折絆住時變慢); 相機在下方平滑跟隨英雄
       const autoAdvance = h.slow > 0 ? SCROLL * 0.45 : SCROLL;
-
       const jump = keys.current["Space"] || keys.current["ArrowUp"] || keys.current["KeyW"];
       const left = keys.current["ArrowLeft"] || keys.current["KeyA"];
       const right = keys.current["ArrowRight"] || keys.current["KeyD"];
 
       if (jump && h.onGround) { h.vy = JUMP_V; h.onGround = false; Sound.jump(); }
 
-      let move = autoAdvance;       // 基礎自動前進(和緩)
+      let move = autoAdvance;
       const tired = s.stamina < 25;
       const spd = (h.slow > 0 ? 0.7 : 1) * (tired ? 0.65 : 1);
-      // 快跑(按右)會加速, 但持續消耗精力 → 不能一直按, 否則精力見底反而更慢
       const running = right && s.stamina > 0;
-      if (running) {
-        move += 1.4 * spd;
-        s.stamina = Math.max(0, s.stamina - 0.18); // 快跑耗精力
-      }
+      if (running) { move += 1.4 * spd; s.stamina = Math.max(0, s.stamina - 0.18); }
       if (left) move -= 1.4 * spd;
-      if (tired) move *= 0.75;       // 精力見底: 跑不動
-      if (h.slow > 0) move *= 0.5;   // 被挫折絆住: 明顯變慢
+      if (tired) move *= 0.75;
+      if (h.slow > 0) move *= 0.5;
       h.x += move;
       h.face = move < 0 ? -1 : 1;
       if (Math.abs(move) > 0.3 && h.onGround) h.walkT += 0.25;
 
-      // 精力隨時間緩慢流失(不快跑時流失很慢, 給喘息)
       s.stamina = Math.max(0, s.stamina - 0.04);
-
       h.vy += GRAVITY;
       h.y += h.vy;
       if (h.y >= GROUND_Y - h.h) { h.y = GROUND_Y - h.h; h.vy = 0; h.onGround = true; }
 
-      // ── 相機平滑跟隨英雄(英雄大致保持在畫面中央偏右) ──
       const camTarget = h.x - (W * 0.45);
       s.camX += (camTarget - s.camX) * 0.12;
 
@@ -460,40 +403,34 @@ function CareerQuest() {
       if (h.flash > 0) h.flash--;
       if (s.caught > 0) { s.caught--; h.flash = Math.max(h.flash, s.caught > 0 ? 6 : 0); }
 
-      // ── 追趕怪物: 速度接近你的基礎前進 → 你必須主動快跑才甩得開 ──
       const st = s.chaser.style;
-      // 基礎速度 ≈ 自動前進, 所以只是隨波逐流(不按右)會被慢慢追上
       let chaserSpeed = SCROLL + 0.55;
-      if (st === "slow") chaserSpeed = SCROLL + 0.35;                                       // 安逸倦怠: 較慢
-      else if (st === "accel") chaserSpeed = SCROLL + 0.45 + Math.min(0.5, s.segT / 2000);  // 深造內卷: 越追越快
-      else if (st === "surge") chaserSpeed = SCROLL + 0.55 + 0.35 * Math.sin(s.segT * 0.05);// 就業競爭: 一波波
-      else if (st === "lunge") chaserSpeed = SCROLL + (Math.sin(s.segT * 0.045) > 0.55 ? 1.3 : 0.3); // 創業風險: 猛撲
-      else if (st === "erratic") chaserSpeed = SCROLL + 0.35 + 0.6 * Math.abs(Math.sin(s.segT * 0.08)); // 未知變數
+      if (st === "slow") chaserSpeed = SCROLL + 0.35;
+      else if (st === "accel") chaserSpeed = SCROLL + 0.45 + Math.min(0.5, s.segT / 2000);
+      else if (st === "surge") chaserSpeed = SCROLL + 0.55 + 0.35 * Math.sin(s.segT * 0.05);
+      else if (st === "lunge") chaserSpeed = SCROLL + (Math.sin(s.segT * 0.045) > 0.55 ? 1.3 : 0.3);
+      else if (st === "erratic") chaserSpeed = SCROLL + 0.35 + 0.6 * Math.abs(Math.sin(s.segT * 0.08));
 
-      // 被挫折絆住(撞障礙減速中) → 怪物大幅加速逼近
       if (h.slow > 0) chaserSpeed += 1.4;
-      // 精力不足 → 你跑不動, 怪物趁虛而入
       if (s.stamina <= 0) chaserSpeed += 0.6;
       s.segT = (s.segT || 0) + 1;
       s.wallX += chaserSpeed;
-      // 怪物不能超過英雄(追上就是碰撞), 也不會落後畫面太多(最多吊在英雄後方一段)
-      const maxLag = 340; // 怪物最多落後英雄340px(≈半個多畫面)
+      
+      const maxLag = 340;
       if (s.wallX < h.x - maxLag) s.wallX = h.x - maxLag;
       const wallScreen = s.wallX - s.camX;
-      s.shakeT = wallScreen > W * 0.28 ? 1 : 0;   // 逼近到畫面內就震動示警
-      // 被追上: 不死, 但有明確代價 —— 掉機會(金幣)、掉精力、記入總評扣分。
-      // 用 caught 計時 + easeBack 讓怪物平滑退開(不再瞬移), 體感柔和不突兀。
+      s.shakeT = wallScreen > W * 0.28 ? 1 : 0;
+      
       if (h.x < s.wallX + 20 && s.caught === 0) {
-        s.caught = 90;                      // 無敵窗(閃爍, 不會連續被咬)
-        s.caughtCount++;                    // 記錄次數 → 影響最終總評
+        s.caught = 90;
+        s.caughtCount++;
         Sound.hit();
         const lostCoins = Math.min(s.coinCount, 2);
-        s.coinCount -= lostCoins;           // 掉 2 個機會(明確損失)
+        s.coinCount -= lostCoins;
         s.stamina = Math.max(0, s.stamina - 18);
-        s.easeBack = 30;                    // 接下來30幀怪物平滑後退(而非瞬移)
-        s.bump = { msg: "被" + s.chaser.name + "追上!  機會 -" + lostCoins + "  總評扣分", life: 70, x: h.x, good: false };
+        s.easeBack = 30;
+        s.bump = { msg: "被追上!  機會 -" + lostCoins + "  總評扣分", life: 70, x: h.x, good: false };
       }
-      // 平滑後退: 被追上後怪物慢慢退開一小段, 給玩家喘息(取代生硬的瞬移)
       if (s.easeBack > 0) { s.wallX -= 2.2; s.easeBack--; }
 
       if (s.nextFork < FORKS.length) {
@@ -504,7 +441,7 @@ function CareerQuest() {
       s.coins.forEach((c) => {
         if (!c.got && Math.abs(c.x - (h.x + h.w / 2)) < 22 && Math.abs(c.y - (h.y + h.h / 2)) < 26) {
           c.got = true; s.coinCount++; Sound.coin();
-          s.stamina = Math.min(100, s.stamina + 20); // 撿金幣 = 抓住機會, 大幅回復精力(不撿會越來越累)
+          s.stamina = Math.min(100, s.stamina + 20);
         }
       });
 
@@ -521,31 +458,65 @@ function CareerQuest() {
         }
       });
 
-      // 荊棘 / 障礙: 每個都是「硬闖 vs 繞過」的微型抉擇, 兩種都能過
-      //  · 繞過(從上方跳越): 無損, 順路還可能拿高處技能
-      //  · 硬闖(直接穿過)  : 快, 但付出代價 —— 掉一個機會(金幣)+ 短暫減速
-      // 不會卡關、不會被彈退困住
       s.foes.forEach((o) => {
         if (o.kind === "goomba") {
           o.x += o.vx;
           if (o.x < o.x0 - 60 || o.x > o.x0 + 20) o.vx *= -1;
+        } else if (o.kind === "bat") {
+          const triggerDist = W * 0.4; 
+          const distX = h.x + h.w / 2 - (o.x + 11);
+          const distY = h.y + h.h / 2 - (o.y + 8);
+          const dist = Math.sqrt(distX * distX + distY * distY);
+
+          if (dist < triggerDist && !o.dodged && !o.paidThrough) {
+            const maxBatV = 2.2; 
+            const batAcc = 0.08; 
+            if (distX > 0) o.vx += batAcc; else o.vx -= batAcc;
+            if (distY > 0) o.vy += batAcc; else o.vy -= batAcc;
+            o.vx = Math.max(-maxBatV, Math.min(maxBatV, o.vx));
+            o.vy = Math.max(-maxBatV, Math.min(maxBatV, o.vy));
+            
+            if (o.y < 40) { o.y = 40; o.vy *= -0.5; }
+            if (o.y + 16 > GROUND_Y - 10) { o.y = GROUND_Y - 26; o.vy *= -0.5; } 
+            o.x += o.vx;
+            o.y += o.vy;
+          } else {
+            o.x += o.vx * 0.5; 
+            o.y += (Math.sin(s.t * 0.1) * 1.5); 
+          }
         }
-        if (o.dodged || o.paidThrough) return; // 已處理過就跳過
+
+        if (o.dodged || o.paidThrough) return;
         const ox = o.x;
         const feet = h.y + h.h;
-        const solidTop = GROUND_Y - o.height;   // 障礙實體最高點
-        const xOverlap = h.x + h.w - 2 > ox && h.x + 2 < ox + 26;
+        const solidTop = o.kind === "bat" ? o.y : GROUND_Y - o.height;
+        const hitBoxW = o.kind === "bat" ? 22 : 26;
+        const xOverlap = h.x + h.w - 2 > ox && h.x + 2 < ox + hitBoxW;
+        
         if (!xOverlap) return;
-        // 腳底已抬到障礙實體頂端之上(留12px寬容) = 成功從上方繞過
-        if (feet <= solidTop + 12) {
-          o.dodged = true; Sound.dodge();
-          s.bump = { msg: "繞過:" + o.note, life: 45, x: ox, good: true };
+
+        if (o.kind === "bat") {
+          if (feet <= o.y + 16 && feet >= o.y - 8 && h.vy >= 0) {
+            o.dodged = true; Sound.dodge();
+            s.bump = { msg: "擊退:" + o.note, life: 45, x: ox, good: true };
+            h.vy = JUMP_V * 0.6; h.onGround = false;
+          } else {
+            o.paidThrough = true;
+            h.flash = 40; h.slow = 55;
+            if (s.coinCount > 0) s.coinCount--;
+            s.stamina = Math.max(0, s.stamina - 15); 
+            s.bump = { msg: "被「" + o.note + "」纏上!", life: 55, x: ox, good: false };
+          }
         } else {
-          // 硬闖穿過障礙 = 被挫折絆住, 明顯減速一段時間 → 怪物會趁機逼近
-          o.paidThrough = true;
-          h.flash = 40; h.slow = 55;
-          if (s.coinCount > 0) s.coinCount--;
-          s.bump = { msg: "被「" + o.note + "」絆住! 減速中", life: 55, x: ox, good: false };
+          if (feet <= solidTop + 12) {
+            o.dodged = true; Sound.dodge();
+            s.bump = { msg: "繞過:" + o.note, life: 45, x: ox, good: true };
+          } else {
+            o.paidThrough = true;
+            h.flash = 40; h.slow = 55;
+            if (s.coinCount > 0) s.coinCount--;
+            s.bump = { msg: "被「" + o.note + "」絆住! 減速中", life: 55, x: ox, good: false };
+          }
         }
       });
 
@@ -695,7 +666,6 @@ function CareerQuest() {
 
 function draw(ctx, s) {
   const cam = s.camX;
-  // 牆逼近時的畫面震動
   ctx.save();
   if (s.shakeT) {
     const dx = (Math.random() - 0.5) * 4, dy = (Math.random() - 0.5) * 4;
@@ -705,6 +675,12 @@ function draw(ctx, s) {
   g.addColorStop(0, C.skyDeep); g.addColorStop(1, C.sky);
   ctx.fillStyle = g; ctx.fillRect(-4, -4, W + 8, H + 8);
   drawClouds(ctx, cam);
+  
+  ctx.fillStyle = "#fff4"; ctx.font = "bold 16px monospace"; ctx.textAlign = "center";
+  const msgX = (FLAG_X / 2) - cam * 0.4;
+  ctx.fillText("小心空中的誘惑陷阱！", msgX, 60); 
+  ctx.textAlign = "left";
+
   drawHills(ctx, cam);
   ctx.fillStyle = C.ground; ctx.fillRect(-4, GROUND_Y, W + 8, H - GROUND_Y + 8);
   ctx.fillStyle = C.groundTop; ctx.fillRect(-4, GROUND_Y, W + 8, 8);
@@ -730,7 +706,6 @@ function draw(ctx, s) {
   ctx.restore();
 }
 
-// 時間之牆: 從左側逼近的紫黑色能量牆
 function hexToRgba(hex, a) {
   const h = hex.replace("#", "");
   const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
@@ -741,7 +716,6 @@ function drawWall(ctx, edgeX, t, chaser) {
   if (edgeX < -20) return;
   const x = edgeX;
   const body = chaser.color, edge = chaser.edge;
-  // 共用: 半透明身體填滿左側
   const grad = ctx.createLinearGradient(x - 100, 0, x, 0);
   grad.addColorStop(0, hexToRgba(body, 0.08));
   grad.addColorStop(0.5, hexToRgba(body, 0.55));
@@ -752,7 +726,6 @@ function drawWall(ctx, edgeX, t, chaser) {
   const shape = chaser.shape || "grid";
 
   if (shape === "grid") {
-    // 考試地獄: 一格格試卷/方塊往前推
     ctx.fillStyle = edge;
     for (let y = 0; y < H; y += 26) {
       for (let gx = 0; gx < 3; gx++) {
@@ -762,10 +735,8 @@ function drawWall(ctx, edgeX, t, chaser) {
       }
     }
     ctx.globalAlpha = 1;
-    // 鋸齒前緣
     for (let y = -4; y < H; y += 16) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 10, y + 8); ctx.lineTo(x, y + 16); ctx.fill(); }
   } else if (shape === "wave") {
-    // 淘汰浪潮: 層層波浪
     for (let w = 0; w < 4; w++) {
       ctx.fillStyle = hexToRgba(edge, 0.5 - w * 0.1);
       ctx.beginPath();
@@ -776,7 +747,6 @@ function drawWall(ctx, edgeX, t, chaser) {
       ctx.lineTo(-4, H); ctx.lineTo(-4, 0); ctx.closePath(); ctx.fill();
     }
   } else if (shape === "spiral") {
-    // 內卷洪流: 旋轉的漩渦
     ctx.strokeStyle = edge; ctx.lineWidth = 3;
     const cx = x - 40, cy = H / 2;
     ctx.beginPath();
@@ -790,15 +760,11 @@ function drawWall(ctx, edgeX, t, chaser) {
     ctx.fillStyle = edge;
     for (let y = -4; y < H; y += 18) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 12, y + 9); ctx.lineTo(x, y + 18); ctx.fill(); }
   } else if (shape === "jaws") {
-    // 破產危機: 一張開合的大嘴
     const open = 30 + Math.abs(Math.sin(t * 0.06)) * 55;
     const cx = x - 10, cy = H / 2;
     ctx.fillStyle = edge;
-    // 上顎
     ctx.beginPath(); ctx.moveTo(cx, cy - open); ctx.lineTo(cx - 90, cy - open - 40); ctx.lineTo(cx - 90, cy); ctx.closePath(); ctx.fill();
-    // 下顎
     ctx.beginPath(); ctx.moveTo(cx, cy + open); ctx.lineTo(cx - 90, cy + open + 40); ctx.lineTo(cx - 90, cy); ctx.closePath(); ctx.fill();
-    // 牙齒
     ctx.fillStyle = "#fff";
     for (let i = 0; i < 5; i++) {
       const tx = cx - i * 16;
@@ -806,25 +772,21 @@ function drawWall(ctx, edgeX, t, chaser) {
       ctx.beginPath(); ctx.moveTo(tx, cy + open); ctx.lineTo(tx - 6, cy + open - 12); ctx.lineTo(tx - 12, cy + open); ctx.fill();
     }
   } else if (shape === "blob") {
-    // 安逸倦怠: 慢吞吞的軟泥, 半睜的睡眼
     ctx.fillStyle = hexToRgba(edge, 0.6);
     ctx.beginPath();
     for (let y = 0; y <= H; y += 8) {
       ctx.lineTo(x - 10 + Math.sin((y + t) * 0.04) * 8, y);
     }
     ctx.lineTo(-4, H); ctx.lineTo(-4, 0); ctx.closePath(); ctx.fill();
-    // 睡眼(半闔)
     [140, 200].forEach((ey) => {
       ctx.fillStyle = "#000"; ctx.fillRect(x - 48, ey, 26, 5);
       ctx.strokeStyle = edge; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(x - 35, ey, 12, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
     });
-    // Zzz
     ctx.fillStyle = "#fff"; ctx.font = "bold 12px monospace";
     ctx.fillText("z", x - 60, 90 + Math.sin(t * 0.05) * 4);
     ctx.fillText("Z", x - 50, 76 + Math.sin(t * 0.05 + 1) * 4);
   } else if (shape === "eyes") {
-    // 未知恐懼: 一團黑暗裡許多睜開的眼睛
     ctx.fillStyle = hexToRgba("#100018", 0.5);
     ctx.fillRect(-4, -4, x + 4, H + 8);
     const eyePos = [[x - 30, 70], [x - 55, 120], [x - 25, 160], [x - 60, 210], [x - 35, 250], [x - 20, 110]];
@@ -838,17 +800,14 @@ function drawWall(ctx, edgeX, t, chaser) {
     });
   }
 
-  // 名稱: 大字直排, 帶底框, 清楚標示這是什麼壓力
   const nameX = Math.max(46, x - 46);
   const chars = chaser.name.split("");
   const plateH = chars.length * 22 + 12;
   const plateY = H / 2 - plateH / 2;
-  // 底框
   ctx.fillStyle = "rgba(0,0,0,0.55)";
   ctx.fillRect(nameX - 16, plateY, 32, plateH);
   ctx.strokeStyle = edge; ctx.lineWidth = 2;
   ctx.strokeRect(nameX - 16, plateY, 32, plateH);
-  // 直排文字
   ctx.fillStyle = "#fff"; ctx.font = "bold 19px 'Microsoft JhengHei', monospace"; ctx.textAlign = "center";
   chars.forEach((ch, i) => ctx.fillText(ch, nameX, plateY + 24 + i * 22));
   ctx.textAlign = "left";
@@ -895,25 +854,56 @@ function drawFoe(ctx, o, cam) {
   if (x < -40 || x > W + 40) return;
   const passed = o.dodged || o.paidThrough;
   ctx.globalAlpha = passed ? 0.35 : 1;
+  
   if (o.kind === "goomba") {
     const y = o.y;
     ctx.fillStyle = C.foe; ctx.fillRect(x, y, 26, 18); ctx.fillRect(x + 3, y - 6, 20, 8);
     ctx.fillStyle = C.foeDk; ctx.fillRect(x, y + 18, 8, 8); ctx.fillRect(x + 18, y + 18, 8, 8);
     ctx.fillStyle = "#fff"; ctx.fillRect(x + 5, y + 2, 5, 6); ctx.fillRect(x + 16, y + 2, 5, 6);
     ctx.fillStyle = "#000"; ctx.fillRect(x + 7, y + 4, 2, 3); ctx.fillRect(x + 18, y + 4, 2, 3);
+  } else if (o.kind === "bat") {
+    const y = o.y;
+    const t = Date.now() / 100;
+    const wingFlap = passed ? 0 : Math.sin(t) > 0 ? 1 : -1;
+    
+    ctx.fillStyle = "#301040"; 
+    ctx.fillRect(x + 6, y + 4, 10, 8); 
+    ctx.fillRect(x + 8, y + 12, 6, 2);
+    ctx.fillRect(x + 6, y, 3, 4);
+    ctx.fillRect(x + 13, y, 3, 4);
+    
+    // 根據不同類型的蝙蝠設定不同眼睛顏色
+    let eyeColor = "#ff0000";
+    if (o.note === "毒品") eyeColor = "#00ff00"; // 綠色
+    else if (o.note === "作弊誘惑") eyeColor = "#00ffff"; // 藍色
+    else if (o.note === "捷徑誘惑") eyeColor = "#ff00ff"; // 紫紅色
+    else if (o.note === "消費主義") eyeColor = "#ffff00"; // 黃色
+    else if (o.note === "詐騙陷阱") eyeColor = "#ff8800"; // 橘色
+
+    ctx.fillStyle = eyeColor;
+    ctx.fillRect(x + 7, y + 6, 2, 2);
+    ctx.fillRect(x + 13, y + 6, 2, 2);
+    
+    ctx.fillStyle = "#402060";
+    if (wingFlap > 0) {
+        ctx.fillRect(x - 4, y - 2, 10, 6);
+        ctx.fillRect(x + 16, y - 2, 10, 6);
+    } else {
+        ctx.fillRect(x - 4, y + 6, 10, 6);
+        ctx.fillRect(x + 16, y + 6, 10, 6);
+    }
   } else {
     const gy = GROUND_Y;
     ctx.fillStyle = C.spike;
     for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x + i * 10, gy); ctx.lineTo(x + i * 10 + 5, gy - o.height); ctx.lineTo(x + i * 10 + 10, gy); ctx.fill(); }
     ctx.fillStyle = C.spikeDk; ctx.fillRect(x - 2, gy - 2, 34, 4);
   }
-  // 障礙標籤
+  
   ctx.fillStyle = passed ? "#909090" : "#ffb0b0"; ctx.font = "bold 8px monospace"; ctx.textAlign = "center";
-  ctx.fillText(o.note, x + 13, o.y - (o.kind === "spike" ? 8 : 12));
-  // 未通過時提示可跳過
+  ctx.fillText(o.note, x + 11, o.y - (o.kind === "spike" ? 8 : (o.kind === "bat" ? 8 : 12)));
   if (!passed) {
     ctx.fillStyle = "#a0ffa0"; ctx.font = "bold 9px monospace";
-    ctx.fillText("↑跳可繞過", x + 13, o.y - (o.kind === "spike" ? 20 : 24));
+    ctx.fillText(o.kind === "bat" ? "踩踏擊退!" : "↑跳可繞過", x + 11, o.y - (o.kind === "spike" ? 20 : (o.kind === "bat" ? 20 : 24)));
   }
   ctx.textAlign = "left";
   ctx.globalAlpha = 1;
@@ -969,7 +959,6 @@ const audioBtn = (on) => ({ fontFamily: "'Courier New', monospace", fontSize: 12
 const card = { background: "#221830", border: "4px solid " + C.brickDk, borderRadius: 6, padding: 24, boxShadow: "0 8px 24px rgba(0,0,0,.5)" };
 const overlay = { position: "absolute", inset: 0, background: "rgba(0,0,0,.72)", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 4 };
 const panel = { textAlign: "center", padding: "28px 32px", background: "#1a1226", border: "4px solid " + C.coin, borderRadius: 6, maxWidth: 460 };
-
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(<CareerQuest />);
