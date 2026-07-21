@@ -77,7 +77,7 @@ const SEGMENTS = {
     foes: [
       { dx: 100, kind: "spike", note: "考試" },
       { dx: 320, kind: "goomba", note: "報告", vx: -0.5 },
-      { dx: 220, kind: "bat", note: "作弊誘惑", vx: -0.8, vy: 0.4, y0: GROUND_Y - 90 }, // 新增：作弊蝙蝠
+      { dx: 220, kind: "bat", note: "作弊誘惑", vx: -0.8, vy: 0.4, y0: GROUND_Y - 90 },
     ],
   },
   work: { 
@@ -104,7 +104,7 @@ const SEGMENTS = {
       { dx: 80, kind: "spike", note: "門檻" },
       { dx: 260, kind: "spike", note: "責任" },
       { dx: 460, kind: "goomba", note: "內卷", vx: -0.6 },
-      { dx: 350, kind: "bat", note: "捷徑誘惑", vx: -0.9, vy: 0.5, y0: GROUND_Y - 100 }, // 新增：捷徑蝙蝠
+      { dx: 350, kind: "bat", note: "捷徑誘惑", vx: -0.9, vy: 0.5, y0: GROUND_Y - 100 },
     ],
   },
   venture: { 
@@ -130,7 +130,7 @@ const SEGMENTS = {
     ],
     foes: [
       { dx: 200, kind: "goomba", note: "倦怠", vx: -0.4 },
-      { dx: 340, kind: "bat", note: "消費主義", vx: -0.7, vy: 0.3, y0: GROUND_Y - 80 }, // 新增：消費主義蝙蝠
+      { dx: 340, kind: "bat", note: "消費主義", vx: -0.7, vy: 0.3, y0: GROUND_Y - 80 },
     ],
   },
   explore: { 
@@ -144,7 +144,7 @@ const SEGMENTS = {
       { dx: 90, kind: "spike", note: "不確定" },
       { dx: 280, kind: "goomba", note: "質疑", vx: -0.7 },
       { dx: 450, kind: "spike", note: "歸零" },
-      { dx: 180, kind: "bat", note: "詐騙陷阱", vx: -1.0, vy: 0.6, y0: GROUND_Y - 95 }, // 新增：詐騙蝙蝠
+      { dx: 180, kind: "bat", note: "詐騙陷阱", vx: -1.0, vy: 0.6, y0: GROUND_Y - 95 },
     ],
   },
 };
@@ -179,7 +179,7 @@ function assess(path, coins, skills, caughtCount) {
   };
   const base = persona[key] || { title: "獨特旅人", soul: "你走了一條只屬於你自己的路——沒有範本, 無從複製。" };
 
-  const pathStory = { "學術": "你選擇走進校園, 在課業的高牆前一次次縱身躍過, 用知識為自己鋪路。", "務實": "你早早踏入社會, 在職場的擠壓裡摸爬 বাগ, 把每一分經驗都換成本事。" };
+  const pathStory = { "學術": "你選擇走進校園, 在課業的高牆前一次次縱身躍過, 用知識為自己鋪路。", "務實": "你早早踏入社會, 在職場的擠壓裡摸爬滾打, 把每一分經驗都換成本事。" };
   const midStory = { "精進": "後來你選擇往更深處走, 在專業的陡坡上不斷攀登, 也扛起了更重的責任。", "冒險": "後來你選擇縱身一躍, 闖進未知的荒野, 把安穩拋在身後, 只為活得更盡興。" };
   const lateStory = { "穩健": "步入中年, 你選擇守住已有的一切, 把根扎得更深, 靜靜等待時間開花。", "開拓": "步入中年, 你依然不肯停下, 選擇繼續尋找新的可能——有些人, 天生就為遠方而活。" };
   const opening = (pathStory[tags[0]] || "") + " " + (midStory[tags[1]] || "") + " " + (lateStory[tags[2]] || "");
@@ -441,7 +441,16 @@ function CareerQuest() {
       s.coins.forEach((c) => {
         if (!c.got && Math.abs(c.x - (h.x + h.w / 2)) < 22 && Math.abs(c.y - (h.y + h.h / 2)) < 26) {
           c.got = true; s.coinCount++; Sound.coin();
-          s.stamina = Math.min(100, s.stamina + 20);
+          s.stamina = Math.min(100, s.stamina + 10); // 修改：金幣回血量降低到 10
+        }
+      });
+
+      // ── 新增: 路人加油互動 ──
+      s.npcs.forEach((n) => {
+        if (!n.cheered && Math.abs(n.x - h.x) < 40) {
+          n.cheered = true;
+          s.bump = { msg: "🗣 " + n.msg, life: 60, x: n.x, good: true };
+          s.stamina = Math.min(100, s.stamina + 15); // 路人的鼓勵恢復 15 點精力
         }
       });
 
@@ -691,7 +700,7 @@ function draw(ctx, s) {
   s.foes.forEach((o) => drawFoe(ctx, o, cam));
   s.blocks.forEach((b) => drawSkillBlock(ctx, b.x - cam, b.y, b.hit, b.color, b.skill));
   s.coins.forEach((c) => { if (!c.got) drawCoin(ctx, c.x - cam, c.y, s.t); });
-  s.npcs.forEach((n) => drawNPC(ctx, n.x - cam, s.t));
+  s.npcs.forEach((n) => drawNPC(ctx, n, n.x - cam, s.t));
   drawFlag(ctx, FLAG_X - cam);
   drawHero(ctx, s.hero, cam);
   drawWall(ctx, s.wallX - cam, s.t, s.chaser);
@@ -872,13 +881,12 @@ function drawFoe(ctx, o, cam) {
     ctx.fillRect(x + 6, y, 3, 4);
     ctx.fillRect(x + 13, y, 3, 4);
     
-    // 根據不同類型的蝙蝠設定不同眼睛顏色
     let eyeColor = "#ff0000";
-    if (o.note === "毒品") eyeColor = "#00ff00"; // 綠色
-    else if (o.note === "作弊誘惑") eyeColor = "#00ffff"; // 藍色
-    else if (o.note === "捷徑誘惑") eyeColor = "#ff00ff"; // 紫紅色
-    else if (o.note === "消費主義") eyeColor = "#ffff00"; // 黃色
-    else if (o.note === "詐騙陷阱") eyeColor = "#ff8800"; // 橘色
+    if (o.note === "毒品") eyeColor = "#00ff00"; 
+    else if (o.note === "作弊誘惑") eyeColor = "#00ffff"; 
+    else if (o.note === "捷徑誘惑") eyeColor = "#ff00ff"; 
+    else if (o.note === "消費主義") eyeColor = "#ffff00"; 
+    else if (o.note === "詐騙陷阱") eyeColor = "#ff8800"; 
 
     ctx.fillStyle = eyeColor;
     ctx.fillRect(x + 7, y + 6, 2, 2);
@@ -909,7 +917,7 @@ function drawFoe(ctx, o, cam) {
   ctx.globalAlpha = 1;
 }
 
-function drawNPC(ctx, x, t) {
+function drawNPC(ctx, n, x, t) {
   if (x < -30 || x > W + 30) return;
   const bob = Math.floor(t / 20) % 2; const y = GROUND_Y - 26 - bob;
   ctx.fillStyle = C.npc; ctx.fillRect(x, y, 22, 26);
@@ -917,6 +925,16 @@ function drawNPC(ctx, x, t) {
   ctx.fillStyle = "#f0c090"; ctx.fillRect(x + 4, y + 4, 14, 10);
   ctx.fillStyle = "#000"; ctx.fillRect(x + 7, y + 7, 2, 3); ctx.fillRect(x + 13, y + 7, 2, 3);
   ctx.fillStyle = "#c04040"; ctx.fillRect(x + 8, y + 11, 6, 2);
+  
+  // ── 新增: 路人頭頂常駐文字 ──
+  if (!n.cheered) {
+    ctx.fillStyle = "#ffcc00"; 
+    ctx.font = "bold 10px monospace"; 
+    ctx.textAlign = "center";
+    const floatY = Math.sin(t * 0.05 + x) * 3; // 讓文字稍微上下浮動
+    ctx.fillText(n.msg, x + 11, y - 8 + floatY);
+    ctx.textAlign = "left";
+  }
 }
 
 function drawSign(ctx, x, y) {
