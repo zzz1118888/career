@@ -23,7 +23,7 @@
     setTimeout(function () {
       if (typeof React === "undefined" || typeof ReactDOM === "undefined" || typeof Babel === "undefined") {
         document.getElementById("root").innerHTML =
-          '<div id="loading">無法載入必要程式庫<br><small>此頁需要網路連線以載入 React。請檢查網路。</small></div>';
+          '<div id="loading">⚠️ 無法載入必要程式庫<br><small>此頁需要網路連線以載入 React。請檢查網路後重新整理; 若在公司內網, 可能擋了外部程式庫。</small></div>';
       }
     }, 4000);
   });
@@ -52,142 +52,114 @@ const GROUND_Y = 288;
 const SCROLL = 0.75;
 const GRAVITY = 0.55;
 const JUMP_V = -11;
-const FLAG_X = 8660;
+const FLAG_X = 11600; 
 
-// ── 完整人生路徑: 中學(3) → 大學(3) → 工作(3) ──
-// stage: school / uni / work ; 屬性在階段轉換時改名
 const FORKS = [
   // ===== 中學 =====
-  { x: 560, stage: "school", title: "中二 · 課外抉擇", prompt: "學校開放義工、校隊、比賽三種活動, 但會佔用溫書時間。",
-    up: { key: "activity", label: "參加課外活動", tag: "活躍", sub: "履歷↑ 成績↓" },
-    down: { key: "focus", label: "專注讀書", tag: "專注", sub: "成績↑ 履歷↓" } },
-  { x: 1460, stage: "school", title: "中三四 · DSE 選科", prompt: "要選修科了。跟著成績走, 還是跟著興趣走?",
-    up: { key: "grade", label: "選成績好的科", tag: "務實", sub: "成績↑ 身心↓" },
-    down: { key: "passion", label: "選喜歡的科", tag: "志向", sub: "身心↑ 成績↓" } },
-  { x: 2360, stage: "school", title: "中五六 · JUPAS 出路", prompt: "填 JUPAS 志願。追熱門科系, 還是個人志向?",
-    up: { key: "hot", label: "追熱門科系", tag: "現實", sub: "履歷↑ 身心↓" },
-    down: { key: "self", label: "堅持個人志向", tag: "本心", sub: "身心↑ 成績↓" } },
+  { x: 800, stage: "school", title: "中二 · 課外抉擇", prompt: "學校開放義工、校隊等活動, 但佔用溫書時間。",
+    a: { key: "activity", label: "參加課外活動", tag: "活躍", sub: "履歷↑ 成績↓" },
+    b: { key: "focus", label: "專注讀書", tag: "專注", sub: "成績↑ 履歷↓" } },
+  { x: 2000, stage: "school", title: "中三四 · DSE 選科", prompt: "要選修科了。跟著成績走, 還是跟著興趣走?",
+    a: { key: "grade", label: "選成績好的科", tag: "務實", sub: "成績↑ 身心↓" },
+    b: { key: "passion", label: "選喜歡的科", tag: "志向", sub: "身心↑ 成績↓" } },
+  { x: 3200, stage: "school", title: "中五六 · JUPAS 出路", prompt: "填 JUPAS 志願。追熱門科系, 還是個人志向?",
+    a: { key: "hot", label: "追熱門科系", tag: "現實", sub: "履歷↑ 身心↓" },
+    b: { key: "self", label: "堅持個人志向", tag: "本心", sub: "身心↑ 成績↓" } },
   // ===== 大學 =====
-  { x: 3260, stage: "uni", title: "大一 · 讀錯科?", prompt: "上了大學才發現這科不是你想像的樣子。轉系要重讀一年。",
-    up: { key: "transfer", label: "轉系重來", tag: "求變", sub: "身心↑ 能力↓（重讀）" },
-    down: { key: "endure", label: "讀完再說", tag: "務實", sub: "能力↑ 身心↓" } },
-  { x: 4160, stage: "uni", title: "大二三 · 大學生活", prompt: "上莊、實習、交換生機會都來了, 但 GPA 會受影響。",
-    up: { key: "explore_uni", label: "上莊實習交換", tag: "拓展", sub: "人脈↑ 能力↓" },
-    down: { key: "gpa", label: "保住 GPA", tag: "穩守", sub: "能力↑ 人脈↓" } },
-  { x: 5060, stage: "uni", title: "畢業 · 第一步", prompt: "畢業了。人工高但沒興趣的工, 還是人工低但學到嘢的工?",
-    up: { key: "money", label: "人工高的工", tag: "現實", sub: "身心↓ 人脈↑" },
-    down: { key: "learn", label: "學到嘢的工", tag: "成長", sub: "能力↑ 身心↑" } },
+  { x: 4400, stage: "uni", title: "大一 · 讀錯科?", prompt: "上了大學才發現這科不是你想像的樣子。",
+    a: { key: "transfer", label: "轉系重來", tag: "求變", sub: "身心↑ 能力↓" },
+    b: { key: "endure", label: "讀完再說", tag: "務實", sub: "能力↑ 身心↓" } },
+  { x: 5600, stage: "uni", title: "大二三 · 大學生活", prompt: "上莊、實習、交換生機會來了, 會影響 GPA。",
+    a: { key: "explore_uni", label: "豐富課外經歷", tag: "拓展", sub: "人脈↑ 能力↓" },
+    b: { key: "gpa", label: "保住 GPA", tag: "穩守", sub: "能力↑ 人脈↓" } },
+  { x: 6800, stage: "uni", title: "畢業 · 第一步", prompt: "人工高但沒興趣的工, 還是學到嘢的工?",
+    a: { key: "money", label: "人工高的工", tag: "現實", sub: "身心↓ 人脈↑" },
+    b: { key: "learn", label: "學到嘢的工", tag: "成長", sub: "能力↑ 身心↑" } },
   // ===== 工作 =====
-  { x: 5960, stage: "work", title: "入行三年 · 方向", prompt: "做了幾年, 上司問你想走管理還是專業路線?",
-    up: { key: "manage", label: "走管理路線", tag: "領導", sub: "人脈↑ 身心↓" },
-    down: { key: "expert", label: "鑽研專業", tag: "專精", sub: "能力↑ 人脈↓" } },
-  { x: 6860, stage: "work", title: "三十歲 · 轉捩點", prompt: "行業在變。留在熟悉的崗位, 還是轉行從頭學起?",
-    up: { key: "stay", label: "留在原地深耕", tag: "穩健", sub: "人脈↑ 能力↑ 身心↓" },
-    down: { key: "switch", label: "轉行重新開始", tag: "冒險", sub: "身心↑ 能力↓" } },
-  { x: 7760, stage: "work", title: "人生下半場", prompt: "走到這裡, 你最想要的是什麼?",
-    up: { key: "achieve", label: "再拼一次成就", tag: "進取", sub: "能力↑ 人脈↑ 身心↓" },
-    down: { key: "balance", label: "找回生活平衡", tag: "平衡", sub: "身心↑↑ 其他↓" } },
+  { x: 8000, stage: "work", title: "入行三年 · 方向", prompt: "做了幾年, 想走管理還是專業路線?",
+    a: { key: "manage", label: "走管理路線", tag: "領導", sub: "人脈↑ 身心↓" },
+    b: { key: "expert", label: "鑽研專業", tag: "專精", sub: "能力↑ 人脈↓" } },
+  { x: 9200, stage: "work", title: "三十歲 · 轉捩點", prompt: "行業在變。留在熟悉的崗位, 還是轉行?",
+    a: { key: "stay", label: "留在原地深耕", tag: "穩健", sub: "人脈↑ 身心↓" },
+    b: { key: "switch", label: "轉行重新開始", tag: "冒險", sub: "身心↑ 能力↓" } },
+  { x: 10400, stage: "work", title: "人生下半場", prompt: "走到這裡, 你最想要的是什麼?",
+    a: { key: "achieve", label: "再拼一次成就", tag: "進取", sub: "能力↑ 身心↓" },
+    b: { key: "balance", label: "找回生活平衡", tag: "平衡", sub: "身心↑↑ 其他↓" } },
 ];
 
+// 設計巧思：地面陷阱 (220, 760) 完美擋在平台 (240, 780) 之前，跳不上去就會撞刺！
 const SEGMENTS = {
-  // ---- 中學 ----
-  activity: { theme: "課外活動的忙碌",
-    chaser: { name: "溫書進度", color: "#4060fc", edge: "#80a0ff", style: "steady", shape: "grid" },
-    blocks: [{ dx: 240, y: GROUND_Y - 100, skill: "團隊合作", color: "#4890fc" }, { dx: 560, y: GROUND_Y - 132, skill: "領導力", color: "#48b0fc" }],
-    foes: [{ dx: 144, kind: "spike", note: "訓練疲勞" }, { dx: 416, kind: "goomba", note: "功課堆積", vx: -0.5 }, { dx: 304, kind: "bat", note: "分心", vx: -0.8, vy: 0.4, y0: GROUND_Y - 90 }] },
-  focus: { theme: "書桌前的長夜",
-    chaser: { name: "同儕比較", color: "#0080a0", edge: "#40d0f0", style: "surge", shape: "wave" },
-    blocks: [{ dx: 224, y: GROUND_Y - 96, skill: "自律", color: "#00a800" }, { dx: 576, y: GROUND_Y - 124, skill: "基礎紮實", color: "#40c840" }],
-    foes: [{ dx: 128, kind: "goomba", note: "倦怠", vx: -0.7 }, { dx: 400, kind: "goomba", note: "孤獨感", vx: -0.5 }, { dx: 304, kind: "bat", note: "手機誘惑", vx: -0.8, vy: 0.6, y0: GROUND_Y - 90 }] },
-  grade: { theme: "分數的階梯",
-    chaser: { name: "考試壓力", color: "#8020c0", edge: "#c060ff", style: "accel", shape: "spiral" },
-    blocks: [{ dx: 208, y: GROUND_Y - 104, skill: "應試技巧", color: "#a840fc" }, { dx: 544, y: GROUND_Y - 140, skill: "穩定輸出", color: "#fc9c00" }],
-    foes: [{ dx: 112, kind: "spike", note: "操練卷" }, { dx: 368, kind: "spike", note: "排名焦慮" }, { dx: 640, kind: "goomba", note: "內卷", vx: -0.6 }, { dx: 480, kind: "bat", note: "作弊念頭", vx: -0.9, vy: 0.5, y0: GROUND_Y - 100 }] },
-  passion: { theme: "興趣的曠野",
-    chaser: { name: "前途不明", color: "#c02020", edge: "#ff6040", style: "lunge", shape: "jaws" },
-    blocks: [{ dx: 208, y: GROUND_Y - 100, skill: "熱情", color: "#fc5410" }, { dx: 528, y: GROUND_Y - 138, skill: "自我認識", color: "#00d0d0" }],
-    foes: [{ dx: 96, kind: "goomba", note: "家人質疑", vx: -0.9 }, { dx: 336, kind: "spike", note: "分數不夠" }, { dx: 608, kind: "goomba", note: "自我懷疑", vx: -0.8 }, { dx: 352, kind: "bat", note: "放棄念頭", vx: -1.0, vy: 0.5, y0: GROUND_Y - 110 }] },
-  hot: { theme: "熱門的窄門",
-    chaser: { name: "收生競爭", color: "#607080", edge: "#a0b0c0", style: "slow", shape: "blob" },
-    blocks: [{ dx: 224, y: GROUND_Y - 96, skill: "抗壓", color: "#8890a0" }, { dx: 576, y: GROUND_Y - 120, skill: "履歷", color: "#fcd800" }],
-    foes: [{ dx: 288, kind: "goomba", note: "面試壓力", vx: -0.4 }, { dx: 480, kind: "bat", note: "盲目跟風", vx: -0.7, vy: 0.3, y0: GROUND_Y - 80 }] },
-  self: { theme: "自己選的路",
-    chaser: { name: "未知變數", color: "#c040a0", edge: "#ff70d0", style: "erratic", shape: "eyes" },
-    blocks: [{ dx: 208, y: GROUND_Y - 102, skill: "獨立思考", color: "#fc74b4" }, { dx: 544, y: GROUND_Y - 136, skill: "堅持", color: "#f8f8f8" }],
-    foes: [{ dx: 128, kind: "spike", note: "旁人不解" }, { dx: 384, kind: "goomba", note: "出路疑慮", vx: -0.7 }, { dx: 624, kind: "spike", note: "重新規劃" }, { dx: 256, kind: "bat", note: "動搖", vx: -1.0, vy: 0.6, y0: GROUND_Y - 95 }] },
-  // ---- 大學 ----
-  transfer: { theme: "重來一次的勇氣",
-    chaser: { name: "落後同輩", color: "#d05020", edge: "#ff9060", style: "steady", shape: "grid" },
-    blocks: [{ dx: 224, y: GROUND_Y - 100, skill: "勇於歸零", color: "#ff9040" }, { dx: 560, y: GROUND_Y - 134, skill: "自我覺察", color: "#ffc060" }],
-    foes: [{ dx: 144, kind: "spike", note: "重讀一年" }, { dx: 416, kind: "goomba", note: "旁人閒話", vx: -0.6 }, { dx: 320, kind: "bat", note: "後悔", vx: -0.8, vy: 0.5, y0: GROUND_Y - 95 }] },
-  endure: { theme: "撐下去的日子",
-    chaser: { name: "自我懷疑", color: "#506080", edge: "#90a8c8", style: "slow", shape: "blob" },
-    blocks: [{ dx: 240, y: GROUND_Y - 96, skill: "韌性", color: "#7090b0" }, { dx: 592, y: GROUND_Y - 126, skill: "學位", color: "#50c0e0" }],
-    foes: [{ dx: 160, kind: "goomba", note: "提不起勁", vx: -0.5 }, { dx: 448, kind: "spike", note: "沉悶課堂" }, { dx: 336, kind: "bat", note: "蹺課誘惑", vx: -0.7, vy: 0.4, y0: GROUND_Y - 88 }] },
-  explore_uni: { theme: "大學的萬花筒",
-    chaser: { name: "GPA 下滑", color: "#a03080", edge: "#ff80d0", style: "surge", shape: "wave" },
-    blocks: [{ dx: 208, y: GROUND_Y - 102, skill: "人際網絡", color: "#ff80c0" }, { dx: 544, y: GROUND_Y - 138, skill: "實戰經驗", color: "#80e0c0" }],
-    foes: [{ dx: 128, kind: "goomba", note: "時間不夠", vx: -0.8 }, { dx: 400, kind: "spike", note: "多頭燒" }, { dx: 640, kind: "goomba", note: "熬夜", vx: -0.6 }, { dx: 304, kind: "bat", note: "玩過頭", vx: -0.9, vy: 0.5, y0: GROUND_Y - 100 }] },
-  gpa: { theme: "圖書館的安穩",
-    chaser: { name: "錯過機會", color: "#308060", edge: "#70d0a0", style: "steady", shape: "grid" },
-    blocks: [{ dx: 240, y: GROUND_Y - 98, skill: "紮實學養", color: "#60c090" }, { dx: 576, y: GROUND_Y - 128, skill: "專注力", color: "#a0e0c0" }],
-    foes: [{ dx: 176, kind: "spike", note: "考試週" }, { dx: 480, kind: "goomba", note: "同溫層", vx: -0.5 }, { dx: 352, kind: "bat", note: "見識受限", vx: -0.7, vy: 0.3, y0: GROUND_Y - 85 }] },
-  money: { theme: "高薪的代價",
-    chaser: { name: "身心透支", color: "#b03030", edge: "#ff7070", style: "accel", shape: "spiral" },
-    blocks: [{ dx: 224, y: GROUND_Y - 100, skill: "抗壓", color: "#ff7050" }, { dx: 560, y: GROUND_Y - 132, skill: "資源", color: "#fcd800" }],
-    foes: [{ dx: 144, kind: "goomba", note: "長工時", vx: -0.7 }, { dx: 432, kind: "spike", note: "沒有熱情" }, { dx: 672, kind: "goomba", note: "被榨乾", vx: -0.6 }, { dx: 320, kind: "bat", note: "麻木", vx: -0.9, vy: 0.5, y0: GROUND_Y - 100 }] },
-  learn: { theme: "學徒的成長",
-    chaser: { name: "薪水焦慮", color: "#2080a0", edge: "#60d0f0", style: "surge", shape: "wave" },
-    blocks: [{ dx: 208, y: GROUND_Y - 104, skill: "真功夫", color: "#50c0e0" }, { dx: 544, y: GROUND_Y - 136, skill: "良師", color: "#80e0ff" }],
-    foes: [{ dx: 128, kind: "spike", note: "人工低" }, { dx: 400, kind: "goomba", note: "同學比較", vx: -0.6 }, { dx: 304, kind: "bat", note: "跳槽誘惑", vx: -0.8, vy: 0.4, y0: GROUND_Y - 92 }] },
-  // ---- 工作 ----
-  manage: { theme: "帶人的重量",
-    chaser: { name: "責任壓力", color: "#8040c0", edge: "#c080ff", style: "accel", shape: "spiral" },
-    blocks: [{ dx: 224, y: GROUND_Y - 100, skill: "領導", color: "#a860fc" }, { dx: 560, y: GROUND_Y - 134, skill: "溝通", color: "#d0a0ff" }],
-    foes: [{ dx: 144, kind: "goomba", note: "夾心層", vx: -0.7 }, { dx: 432, kind: "spike", note: "背黑鍋" }, { dx: 672, kind: "goomba", note: "會議地獄", vx: -0.5 }, { dx: 320, kind: "bat", note: "應酬", vx: -0.8, vy: 0.5, y0: GROUND_Y - 98 }] },
-  expert: { theme: "專業的孤峰",
-    chaser: { name: "技術過時", color: "#206080", edge: "#60b0e0", style: "steady", shape: "grid" },
-    blocks: [{ dx: 208, y: GROUND_Y - 102, skill: "專精", color: "#40a0d0" }, { dx: 544, y: GROUND_Y - 138, skill: "口碑", color: "#80d0ff" }],
-    foes: [{ dx: 160, kind: "spike", note: "不斷進修" }, { dx: 448, kind: "goomba", note: "被邊緣化", vx: -0.6 }, { dx: 336, kind: "bat", note: "閉門造車", vx: -0.7, vy: 0.4, y0: GROUND_Y - 90 }] },
-  stay: { theme: "熟悉的軌道",
-    chaser: { name: "安逸倦怠", color: "#607080", edge: "#a0b0c0", style: "slow", shape: "blob" },
-    blocks: [{ dx: 240, y: GROUND_Y - 96, skill: "資歷", color: "#8890a0" }, { dx: 592, y: GROUND_Y - 124, skill: "人脈", color: "#fcd800" }],
-    foes: [{ dx: 288, kind: "goomba", note: "重複日常", vx: -0.4 }, { dx: 528, kind: "bat", note: "溫水煮蛙", vx: -0.6, vy: 0.3, y0: GROUND_Y - 82 }] },
-  switch: { theme: "歸零的荒野",
-    chaser: { name: "轉行風險", color: "#c02020", edge: "#ff6040", style: "lunge", shape: "jaws" },
-    blocks: [{ dx: 208, y: GROUND_Y - 100, skill: "膽識", color: "#fc5410" }, { dx: 544, y: GROUND_Y - 138, skill: "彈性", color: "#00d0d0" }],
-    foes: [{ dx: 112, kind: "goomba", note: "從頭學起", vx: -0.9 }, { dx: 368, kind: "spike", note: "收入斷層" }, { dx: 640, kind: "goomba", note: "旁人不解", vx: -0.8 }, { dx: 336, kind: "bat", note: "後悔", vx: -1.0, vy: 0.5, y0: GROUND_Y - 105 }] },
-  achieve: { theme: "再攀一座山",
-    chaser: { name: "身心透支", color: "#a02040", edge: "#ff6080", style: "accel", shape: "spiral" },
-    blocks: [{ dx: 224, y: GROUND_Y - 104, skill: "成就", color: "#ff6080" }, { dx: 560, y: GROUND_Y - 140, skill: "影響力", color: "#ffc060" }],
-    foes: [{ dx: 144, kind: "spike", note: "健康警號" }, { dx: 416, kind: "goomba", note: "錯過家人", vx: -0.7 }, { dx: 656, kind: "spike", note: "永不滿足" }, { dx: 320, kind: "bat", note: "過勞", vx: -0.9, vy: 0.5, y0: GROUND_Y - 100 }] },
-  balance: { theme: "慢下來的風景",
-    chaser: { name: "自我質疑", color: "#40a060", edge: "#80e0a0", style: "slow", shape: "blob" },
-    blocks: [{ dx: 240, y: GROUND_Y - 98, skill: "生活", color: "#70d090" }, { dx: 592, y: GROUND_Y - 126, skill: "從容", color: "#a0f0c0" }],
-    foes: [{ dx: 256, kind: "goomba", note: "收入減少", vx: -0.5 }, { dx: 512, kind: "bat", note: "怕被超越", vx: -0.6, vy: 0.3, y0: GROUND_Y - 85 }] },
+  activity: { theme: "課外活動的忙碌", chaser: { name: "溫書進度", color: "#4060fc", edge: "#80a0ff", style: "steady", shape: "grid" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "團隊合作", color: "#4890fc" }, { dx: 840, y: GROUND_Y - 150, skill: "領導力", color: "#48b0fc" }],
+    foes: [{ dx: 220, kind: "spike", note: "訓練疲勞" }, { dx: 520, kind: "bat", note: "分心", vx: -0.8, vy: 0.4, y0: GROUND_Y - 90 }, { dx: 760, kind: "goomba", note: "功課堆積", vx: -0.5 }, { dx: 980, kind: "spike", note: "時間不夠" }] },
+  focus: { theme: "書桌前的長夜", chaser: { name: "同儕比較", color: "#0080a0", edge: "#40d0f0", style: "surge", shape: "wave" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "自律", color: "#00a800" }, { dx: 840, y: GROUND_Y - 150, skill: "基礎紮實", color: "#40c840" }],
+    foes: [{ dx: 220, kind: "goomba", note: "倦怠", vx: -0.7 }, { dx: 520, kind: "bat", note: "手機誘惑", vx: -0.8, vy: 0.6, y0: GROUND_Y - 90 }, { dx: 760, kind: "spike", note: "孤獨感" }, { dx: 980, kind: "goomba", note: "缺乏運動", vx: -0.5 }] },
+  grade: { theme: "分數的階梯", chaser: { name: "考試壓力", color: "#8020c0", edge: "#c060ff", style: "accel", shape: "spiral" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "應試技巧", color: "#a840fc" }, { dx: 840, y: GROUND_Y - 150, skill: "穩定輸出", color: "#fc9c00" }],
+    foes: [{ dx: 220, kind: "spike", note: "操練卷" }, { dx: 520, kind: "bat", note: "作弊念頭", vx: -0.9, vy: 0.5, y0: GROUND_Y - 100 }, { dx: 760, kind: "spike", note: "排名焦慮" }, { dx: 980, kind: "goomba", note: "內卷", vx: -0.6 }] },
+  passion: { theme: "興趣的曠野", chaser: { name: "前途不明", color: "#c02020", edge: "#ff6040", style: "lunge", shape: "jaws" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "熱情", color: "#fc5410" }, { dx: 840, y: GROUND_Y - 150, skill: "自我認識", color: "#00d0d0" }],
+    foes: [{ dx: 220, kind: "goomba", note: "家人質疑", vx: -0.9 }, { dx: 520, kind: "bat", note: "放棄念頭", vx: -1.0, vy: 0.5, y0: GROUND_Y - 100 }, { dx: 760, kind: "spike", note: "分數不夠" }, { dx: 980, kind: "goomba", note: "自我懷疑", vx: -0.8 }] },
+  hot: { theme: "熱門的窄門", chaser: { name: "收生競爭", color: "#607080", edge: "#a0b0c0", style: "slow", shape: "blob" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "抗壓", color: "#8890a0" }, { dx: 840, y: GROUND_Y - 150, skill: "履歷", color: "#fcd800" }],
+    foes: [{ dx: 220, kind: "goomba", note: "面試壓力", vx: -0.4 }, { dx: 520, kind: "bat", note: "盲目跟風", vx: -0.7, vy: 0.3, y0: GROUND_Y - 80 }, { dx: 760, kind: "spike", note: "競爭激烈" }] },
+  self: { theme: "自己選的路", chaser: { name: "未知變數", color: "#c040a0", edge: "#ff70d0", style: "erratic", shape: "eyes" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "獨立思考", color: "#fc74b4" }, { dx: 840, y: GROUND_Y - 150, skill: "堅持", color: "#f8f8f8" }],
+    foes: [{ dx: 220, kind: "spike", note: "旁人不解" }, { dx: 520, kind: "bat", note: "動搖", vx: -1.0, vy: 0.6, y0: GROUND_Y - 95 }, { dx: 760, kind: "goomba", note: "出路疑慮", vx: -0.7 }, { dx: 980, kind: "spike", note: "重新規劃" }] },
+  transfer: { theme: "重來一次的勇氣", chaser: { name: "落後同輩", color: "#d05020", edge: "#ff9060", style: "steady", shape: "grid" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "勇於歸零", color: "#ff9040" }, { dx: 840, y: GROUND_Y - 150, skill: "自我覺察", color: "#ffc060" }],
+    foes: [{ dx: 220, kind: "spike", note: "重讀一年" }, { dx: 520, kind: "bat", note: "後悔", vx: -0.8, vy: 0.5, y0: GROUND_Y - 95 }, { dx: 760, kind: "goomba", note: "旁人閒話", vx: -0.6 }] },
+  endure: { theme: "撐下去的日子", chaser: { name: "自我懷疑", color: "#506080", edge: "#90a8c8", style: "slow", shape: "blob" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "韌性", color: "#7090b0" }, { dx: 840, y: GROUND_Y - 150, skill: "學位", color: "#50c0e0" }],
+    foes: [{ dx: 220, kind: "goomba", note: "提不起勁", vx: -0.5 }, { dx: 520, kind: "bat", note: "蹺課誘惑", vx: -0.7, vy: 0.4, y0: GROUND_Y - 88 }, { dx: 760, kind: "spike", note: "沉悶課堂" }] },
+  explore_uni: { theme: "大學的萬花筒", chaser: { name: "GPA 下滑", color: "#a03080", edge: "#ff80d0", style: "surge", shape: "wave" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "人際網絡", color: "#ff80c0" }, { dx: 840, y: GROUND_Y - 150, skill: "實戰經驗", color: "#80e0c0" }],
+    foes: [{ dx: 220, kind: "goomba", note: "時間不夠", vx: -0.8 }, { dx: 520, kind: "bat", note: "玩過頭", vx: -0.9, vy: 0.5, y0: GROUND_Y - 100 }, { dx: 760, kind: "spike", note: "多頭燒" }, { dx: 980, kind: "goomba", note: "熬夜", vx: -0.6 }] },
+  gpa: { theme: "圖書館的安穩", chaser: { name: "錯過機會", color: "#308060", edge: "#70d0a0", style: "steady", shape: "grid" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "紮實學養", color: "#60c090" }, { dx: 840, y: GROUND_Y - 150, skill: "專注力", color: "#a0e0c0" }],
+    foes: [{ dx: 220, kind: "spike", note: "考試週" }, { dx: 520, kind: "bat", note: "見識受限", vx: -0.7, vy: 0.3, y0: GROUND_Y - 85 }, { dx: 760, kind: "goomba", note: "同溫層", vx: -0.5 }] },
+  money: { theme: "高薪的代價", chaser: { name: "身心透支", color: "#b03030", edge: "#ff7070", style: "accel", shape: "spiral" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "抗壓", color: "#ff7050" }, { dx: 840, y: GROUND_Y - 150, skill: "資源", color: "#fcd800" }],
+    foes: [{ dx: 220, kind: "goomba", note: "長工時", vx: -0.7 }, { dx: 520, kind: "bat", note: "麻木", vx: -0.9, vy: 0.5, y0: GROUND_Y - 100 }, { dx: 760, kind: "spike", note: "沒有熱情" }, { dx: 980, kind: "goomba", note: "被榨乾", vx: -0.6 }] },
+  learn: { theme: "學徒的成長", chaser: { name: "薪水焦慮", color: "#2080a0", edge: "#60d0f0", style: "surge", shape: "wave" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "真功夫", color: "#50c0e0" }, { dx: 840, y: GROUND_Y - 150, skill: "良師", color: "#80e0ff" }],
+    foes: [{ dx: 220, kind: "spike", note: "人工低" }, { dx: 520, kind: "bat", note: "跳槽誘惑", vx: -0.8, vy: 0.4, y0: GROUND_Y - 92 }, { dx: 760, kind: "goomba", note: "同學比較", vx: -0.6 }] },
+  manage: { theme: "帶人的重量", chaser: { name: "責任壓力", color: "#8040c0", edge: "#c080ff", style: "accel", shape: "spiral" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "領導", color: "#a860fc" }, { dx: 840, y: GROUND_Y - 150, skill: "溝通", color: "#d0a0ff" }],
+    foes: [{ dx: 220, kind: "goomba", note: "夾心層", vx: -0.7 }, { dx: 520, kind: "bat", note: "應酬", vx: -0.8, vy: 0.5, y0: GROUND_Y - 98 }, { dx: 760, kind: "spike", note: "背黑鍋" }, { dx: 980, kind: "goomba", note: "會議地獄", vx: -0.5 }] },
+  expert: { theme: "專業的孤峰", chaser: { name: "技術過時", color: "#206080", edge: "#60b0e0", style: "steady", shape: "grid" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "專精", color: "#40a0d0" }, { dx: 840, y: GROUND_Y - 150, skill: "口碑", color: "#80d0ff" }],
+    foes: [{ dx: 220, kind: "spike", note: "不斷進修" }, { dx: 520, kind: "bat", note: "閉門造車", vx: -0.7, vy: 0.4, y0: GROUND_Y - 90 }, { dx: 760, kind: "goomba", note: "被邊緣化", vx: -0.6 }] },
+  stay: { theme: "熟悉的軌道", chaser: { name: "安逸倦怠", color: "#607080", edge: "#a0b0c0", style: "slow", shape: "blob" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "資歷", color: "#8890a0" }, { dx: 840, y: GROUND_Y - 150, skill: "人脈", color: "#fcd800" }],
+    foes: [{ dx: 220, kind: "goomba", note: "重複日常", vx: -0.4 }, { dx: 520, kind: "bat", note: "溫水煮蛙", vx: -0.6, vy: 0.3, y0: GROUND_Y - 82 }, { dx: 760, kind: "spike", note: "缺乏挑戰" }] },
+  switch: { theme: "歸零的荒野", chaser: { name: "轉行風險", color: "#c02020", edge: "#ff6040", style: "lunge", shape: "jaws" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "膽識", color: "#fc5410" }, { dx: 840, y: GROUND_Y - 150, skill: "彈性", color: "#00d0d0" }],
+    foes: [{ dx: 220, kind: "goomba", note: "從頭學起", vx: -0.9 }, { dx: 520, kind: "bat", note: "後悔", vx: -1.0, vy: 0.5, y0: GROUND_Y - 105 }, { dx: 760, kind: "spike", note: "收入斷層" }, { dx: 980, kind: "goomba", note: "旁人不解", vx: -0.8 }] },
+  achieve: { theme: "再攀一座山", chaser: { name: "身心透支", color: "#a02040", edge: "#ff6080", style: "accel", shape: "spiral" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "成就", color: "#ff6080" }, { dx: 840, y: GROUND_Y - 150, skill: "影響力", color: "#ffc060" }],
+    foes: [{ dx: 220, kind: "spike", note: "健康警號" }, { dx: 520, kind: "bat", note: "過勞", vx: -0.9, vy: 0.5, y0: GROUND_Y - 100 }, { dx: 760, kind: "goomba", note: "錯過家人", vx: -0.7 }, { dx: 980, kind: "spike", note: "永不滿足" }] },
+  balance: { theme: "慢下來的風景", chaser: { name: "自我質疑", color: "#40a060", edge: "#80e0a0", style: "slow", shape: "blob" },
+    blocks: [{ dx: 300, y: GROUND_Y - 150, skill: "生活", color: "#70d090" }, { dx: 840, y: GROUND_Y - 150, skill: "從容", color: "#a0f0c0" }],
+    foes: [{ dx: 220, kind: "goomba", note: "收入減少", vx: -0.5 }, { dx: 520, kind: "bat", note: "怕被超越", vx: -0.6, vy: 0.3, y0: GROUND_Y - 85 }, { dx: 760, kind: "spike", note: "平庸焦慮" }] },
 };
 
-const SEG_START = [700, 1600, 2500, 3400, 4300, 5200, 6100, 7000, 7900];
+const SEG_START = [1000, 2200, 3400, 4600, 5800, 7000, 8200, 9400, 10600];
 
-
-// ── 分岔選擇對三項屬性的影響(各有得失) ──
-// 屬性: a=成績/能力, b=履歷/人脈, c=身心
 const FORK_EFFECT = {
-  // 中學
   activity:    { a: -5,  b: +11, c: +2,  msg: "履歷變好看了, 但讀書時間被壓縮。" },
   focus:       { a: +10, b: -5,  c: -4,  msg: "成績穩住了, 但履歷單薄、生活也少了點什麼。" },
   grade:       { a: +9, b: +1,  c: -6, msg: "分數安全了, 但讀著不一定喜歡的科目。" },
   passion:     { a: -5,  b: +5,  c: +9, msg: "讀得開心投入, 但分數要冒一點險。" },
   hot:         { a: +2,  b: +9, c: -7, msg: "出路看似穩妥, 競爭壓力卻很大。" },
   self:        { a: -4,  b: +4,  c: +10, msg: "走自己選的路, 心裡踏實, 但前途要自己闖。" },
-  // 大學
   transfer:    { a: -7, b: +2,  c: +10, msg: "重讀一年, 但你終於在讀喜歡的東西。" },
   endure:      { a: +9, b: +1,  c: -7, msg: "拿到學位了, 但這幾年讀得很煎熬。" },
   explore_uni: { a: -6, b: +12, c: +4,  msg: "見識和人脈大開, 但 GPA 掉了。" },
   gpa:         { a: +10, b: -6, c: -2,  msg: "成績漂亮, 但大學生活好像少了很多故事。" },
   money:       { a: +2,  b: +7, c: -10, msg: "收入不錯, 但每天做著沒感覺的事。" },
   learn:       { a: +10, b: +2,  c: +5,  msg: "人工低了點, 但真的學到本事。" },
-  // 工作
   manage:      { a: +2,  b: +11, c: -7, msg: "帶團隊讓你人脈大增, 但責任也壓上肩頭。" },
   expert:      { a: +11, b: -4,  c: -1,  msg: "專業越磨越利, 但要小心把自己關進象牙塔。" },
   stay:        { a: +6, b: +7, c: -5,  msg: "資歷與人脈紮實累積, 但日子開始重複。" },
@@ -196,98 +168,49 @@ const FORK_EFFECT = {
   balance:     { a: -4,  b: -2,  c: +15, msg: "你慢下來了, 收入少了, 但終於睡得著覺。" },
 };
 
-// ── 途中的兩難情境(每階段兩個) ──
 const EVENTS = [
-  // 中學
-  { x: 1080, stage: "school", title: "模擬考前的週末",
-    scene: "週末同學約你出街, 但你即將迎來模擬考。",
-    a: { label: "專心溫書備試", eff: { a: +6, b: 0, c: -5 }, res: "DSE 實力提升, 但社交體驗下降。" },
-    b: { label: "放鬆社交休息", eff: { a: -4, b: +1, c: +7 }, res: "心情穩定了, 但溫書進度落後。" } },
-  { x: 1980, stage: "school", title: "補習 vs 活動",
-    scene: "補習社加開精讀班, 時間剛好撞上你參加的校隊訓練。",
-    a: { label: "去補習衝分數", eff: { a: +7, b: -4, c: -4 }, res: "成績有提升, 但退出校隊有點可惜。" },
-    b: { label: "留在校隊", eff: { a: -4, b: +9, c: +4 }, res: "隊友情誼與經歷留下了, 分數要自己補回來。" } },
-  // 大學
-  { x: 3780, stage: "uni", title: "家人的期望",
-    scene: "家人希望你走他們認為「有前途」的路, 但那不是你想要的。",
-    a: { label: "順從家人期望", eff: { a: +4, b: +4, c: -9 }, res: "家人放心了, 但心裡總有個聲音沒被聽見。" },
-    b: { label: "堅持自己想法", eff: { a: 0, b: +2, c: +7 }, res: "你為自己做了決定, 但要承受家人的擔憂。" } },
-  { x: 4680, stage: "uni", title: "實習還是暑期工?",
-    scene: "暑假來了。無薪但學到嘢的實習, 還是有人工的暑期工?",
-    a: { label: "接無薪實習", eff: { a: +5, b: +7, c: -4 }, res: "履歷與人脈加分, 但整個暑假沒收入。" },
-    b: { label: "做暑期工賺錢", eff: { a: +1, b: -1, c: +5 }, res: "手頭鬆動、心情輕鬆, 但少了一段關鍵經歷。" } },
-  // 工作
-  { x: 6480, stage: "work", title: "加班的抉擇",
-    scene: "上司暗示今晚留下加班會被看見, 但你答應了朋友的聚會。",
-    a: { label: "留下加班", eff: { a: +4, b: +5, c: -7 }, res: "在公司留下好印象, 但人際與休息被犧牲。" },
-    b: { label: "準時走赴約", eff: { a: -1, b: +2, c: +7 }, res: "守住了生活與友情, 但可能錯過表現機會。" } },
-  { x: 7380, stage: "work", title: "跳槽的邀請",
-    scene: "獵頭找你, 人工加三成, 但要離開現在合拍的團隊、重新適應。",
-    a: { label: "接受跳槽", eff: { a: +5, b: -4, c: -5 }, res: "收入與履歷跳升, 但要重新建立一切。" },
-    b: { label: "留在現團隊", eff: { a: +1, b: +6, c: +4 }, res: "團隊默契與安定感留住了, 但錯過了加薪機會。" } },
+  { x: 1500, stage: "school", title: "模擬考前的週末", scene: "週末同學約你出街, 但你即將迎來模擬考。", a: { label: "專心溫書", eff: { a: +6, b: 0, c: -5 }, res: "實力提升, 但社交下降。" }, b: { label: "放鬆休息", eff: { a: -4, b: +1, c: +7 }, res: "心情穩定, 但進度落後。" } },
+  { x: 2700, stage: "school", title: "補習 vs 活動", scene: "補習社精讀班, 撞上校隊訓練。", a: { label: "去補習", eff: { a: +7, b: -4, c: -4 }, res: "成績提升, 但退出校隊。" }, b: { label: "留校隊", eff: { a: -4, b: +9, c: +4 }, res: "隊友情誼留下, 分數要自補。" } },
+  { x: 5100, stage: "uni", title: "家人的期望", scene: "家人希望你走「有前途」的路, 但你不想。", a: { label: "順從期望", eff: { a: +4, b: +4, c: -9 }, res: "家人放心, 但心裡不是味兒。" }, b: { label: "堅持想法", eff: { a: 0, b: +2, c: +7 }, res: "忠於自己, 但要承受擔憂。" } },
+  { x: 6300, stage: "uni", title: "實習還是暑期工?", scene: "無薪但學到嘢的實習, 還是有人工的暑期工?", a: { label: "無薪實習", eff: { a: +5, b: +7, c: -4 }, res: "履歷加分, 但無收入。" }, b: { label: "做暑期工", eff: { a: +1, b: -1, c: +5 }, res: "手頭鬆動, 但少了一段經歷。" } },
+  { x: 8700, stage: "work", title: "加班的抉擇", scene: "上司暗示加班會被看見, 但你約了朋友。", a: { label: "留下加班", eff: { a: +4, b: +5, c: -7 }, res: "留下好印象, 但犧牲休息。" }, b: { label: "準時赴約", eff: { a: -1, b: +2, c: +7 }, res: "守住生活, 但錯過表現。" } },
+  { x: 9900, stage: "work", title: "跳槽的邀請", scene: "獵頭找你加薪三成, 但要離開現團隊。", a: { label: "接受跳槽", eff: { a: +5, b: -4, c: -5 }, res: "收入跳升, 但要重新適應。" }, b: { label: "留現團隊", eff: { a: +1, b: +6, c: +4 }, res: "默契安定留住, 錯過加薪。" } },
 ];
 
-function genNPCs() {
-  return [ { x: 380, msg: "加油!" }, { x: 1250, msg: "撐住!" }, { x: 2150, msg: "快到了!" }, { x: 3000, msg: "見證你!" } ];
+function genNPCs() { 
+  return [ { x: 500, msg: "加油!" }, { x: 1700, msg: "撐住!" }, { x: 2900, msg: "快到了!" }, { x: 4100, msg: "見證你!" }, {x: 6500, msg: "別放棄!"}, {x: 8900, msg: "衝啊!"} ]; 
 }
-function genStartBlocks() {
-  return [ { x: 300, y: GROUND_Y - 90, skill: "好奇心", color: "#fcd800", hit: false } ];
-}
-function genStartCoins() {
-  const list = [];
-  for (let i = 0; i < 6; i++) list.push({ x: 360 + i * 40, y: GROUND_Y - 70, got: false });
-  return list;
+// 第一個鼓勵跳躍的初始平台
+function genStartPlats() { return [ { x: 340, y: GROUND_Y - 70, w: 180 } ]; }
+function genStartBlocks() { return [ { x: 240, y: GROUND_Y - 90, skill: "好奇心", color: "#fcd800", hit: false } ]; }
+function genStartCoins() { 
+  const list = []; 
+  for (let i = 0; i < 4; i++) list.push({ x: 360 + i * 40, y: GROUND_Y - 94, got: false }); // 初始平台上的金幣
+  for (let i = 0; i < 3; i++) list.push({ x: 600 + i * 40, y: GROUND_Y - 24, got: false }); // 起點地面的金幣
+  return list; 
 }
 
-// 屬性名稱隨人生階段改變(老闆要求): 中學=成績/履歷, 大學之後=能力/人脈
-function statName(stage, idx) {
-  if (stage === "school") return idx === 0 ? "成績" : "履歷";
-  return idx === 0 ? "能力" : "人脈";
-}
+function statName(stage, idx) { if (stage === "school") return idx === 0 ? "成績" : "履歷"; return idx === 0 ? "能力" : "人脈"; }
 
 function assess(path, coins, skills, caughtCount, stats) {
   stats = stats || { grade: 50, resume: 50, wellbeing: 50 };
   const tags = path.map((p) => p.tag);
   const g = stats.grade, r = stats.resume, w = stats.wellbeing;
+  const schoolTag = tags.slice(0, 3).join("·"), uniTag = tags.slice(3, 6).join("·"), workTag = tags.slice(6, 9).join("·");
 
-  // ── 三個階段各自的敘述(依該階段兩個選擇) ──
-  const schoolTag = tags.slice(0, 3).join("·");
-  const uniTag = tags.slice(3, 6).join("·");
-  const workTag = tags.slice(6, 9).join("·");
+  const schoolStory = (tags[0] === "活躍" ? "中學六年, 你把時間投進課外活動。" : "中學六年, 你多數時間守在書桌前。")
+    + (tags[1] === "務實" ? " 選科時你挑了最有把握的組合。" : " 選科時你挑了真正想讀的科目。")
+    + (tags[2] === "現實" ? " 填 JUPAS 時, 你首選熱門科系。" : " 填 JUPAS 時, 你首選個人志向。");
 
-  const schoolStory = (tags[0] === "活躍"
-    ? "中學六年, 你把時間投進校隊、學會與比賽, 在課室以外認識自己。"
-    : "中學六年, 你多數時間守在書桌前, 把光陰交給課本與練習卷。")
-    + (tags[1] === "務實"
-      ? " 選科時你跟著成績走, 挑最有把握的組合。"
-      : " 選科時你聽從興趣, 挑了真正想讀的科目。")
-    + (tags[2] === "現實"
-      ? " 填 JUPAS 時, 你把熱門、出路好的科系放在前面。"
-      : " 填 JUPAS 時, 你把自己想讀的放在第一志願。");
+  const uniStory = (tags[3] === "求變" ? "上大學後, 你鼓起勇氣轉系重來。" : "上大學後, 你選擇撐完這張學位。")
+    + (tags[4] === "拓展" ? " 你上莊實習, 把大學過成一場冒險。" : " 你重心放在成績, 穩守 GPA。")
+    + (tags[5] === "現實" ? " 畢業後, 你選了人工高的工作。" : " 畢業後, 你選了學得到東西的工作。");
 
-  const uniStory = (tags[3] === "求變"
-    ? "上到大學, 你發現讀錯了科, 於是鼓起勇氣轉系重來。"
-    : "上到大學, 縱使讀得不對味, 你還是選擇撐完這張學位。")
-    + (tags[4] === "拓展"
-      ? " 你上莊、實習、做交換生, 把大學過成一場冒險。"
-      : " 你把重心放在成績上, 穩穩守住 GPA。")
-    + (tags[5] === "現實"
-      ? " 畢業後, 你選了人工高的那份工。"
-      : " 畢業後, 你選了學得到東西的那份工。");
+  const workStory = (tags[6] === "領導" ? "入行幾年, 你走上管理路線。" : "入行幾年, 你選擇鑽研專業。")
+    + (tags[7] === "穩健" ? " 三十歲那年, 你選擇留在原地深耕。" : " 三十歲那年, 你放下一切轉行。")
+    + (tags[8] === "進取" ? " 人生下半場, 你決定再拼一次成就。" : " 人生下半場, 你選擇慢下來找回平衡。");
 
-  const workStory = (tags[6] === "領導"
-    ? "入行幾年, 你走上管理路線, 開始帶人。"
-    : "入行幾年, 你選擇鑽研專業, 把手藝磨到極致。")
-    + (tags[7] === "穩健"
-      ? " 三十歲那年, 你選擇留在熟悉的地方深耕。"
-      : " 三十歲那年, 你放下一切轉行, 從頭學起。")
-    + (tags[8] === "進取"
-      ? " 人生下半場, 你決定再拼一次。"
-      : " 人生下半場, 你選擇慢下來, 找回生活的平衡。");
-
-  // ── 最終人生樣貌: 依三項屬性 ──
   let title, soul;
-  const hi = Math.max(g, r, w);
   if (g >= 70 && r >= 70 && w >= 55) { title = "圓滿型"; soul = "能力、人脈與身心你都顧到了——這極不容易。你證明了人生不必只能三選一, 但你也比誰都清楚, 這一路走得多用力。"; }
   else if (g >= 75 && w < 45) { title = "燃燒型專家"; soul = "你把自己燒成了一把利刃, 專業無可挑剔。只是回頭看, 那些沒睡好的夜、錯過的聚會, 也都是真實的代價。"; }
   else if (r >= 75 && w < 45) { title = "人脈王 · 但很累"; soul = "你身邊總是圍著人, 機會也總是找上你。只是夜深人靜時, 你會問自己: 這些關係裡, 有幾個是真的?"; }
@@ -296,69 +219,22 @@ function assess(path, coins, skills, caughtCount, stats) {
   else if (g < 45 && r < 45 && w < 45) { title = "跌撞前行者"; soul = "這一路你走得辛苦, 什麼都沒能攢厚。但你終究走完了全程——很多人連走完都做不到。往後的路還很長, 現在才剛開始。"; }
   else { title = "尋路人"; soul = "你在每個路口做了自己當下能做的選擇, 有得有失, 沒有標準答案。人生本來就是這樣——重要的不是走到哪, 而是你知道為什麼這樣走。"; }
 
-  let harvest;
-  const n = skills.length;
-  if (n === 0) harvest = "一路走得匆忙, 沒能好好累積什麼技能——但撐過來本身, 也是一種本事。";
-  else if (n <= 3) harvest = "途中你練出了「" + skills.join("、") + "」, 雖不算多, 卻都是真正屬於你的。";
-  else if (n <= 6) harvest = "你一路累積, 練出了「" + skills.join("、") + "」——這些能力會在往後一次次派上用場。";
-  else harvest = "你幾乎不放過任何成長機會, 集齊了「" + skills.join("、") + "」, 行囊滿滿、底氣十足。";
-
-  let luck;
-  if (coins >= 30) luck = "沿途 " + coins + " 個機會你幾乎全抓住了——那些主動舉手、多問一句的時刻, 後來都算數。";
-  else if (coins >= 15) luck = "你把握住了 " + coins + " 個機會, 有得有失, 但總算沒辜負太多。";
-  else luck = "只抓住了 " + coins + " 個機會——有些擦身而過的緣分, 就再也回不來了。";
-
-  let trial;
-  if (caughtCount === 0) trial = "最難得的是, 你始終走在壓力之前。這份從容, 在這場長跑裡比什麼都稀有。";
-  else if (caughtCount <= 3) trial = "壓力曾幾度追上你, 但你都咬牙撐住、重新出發——跌倒不可怕, 爬起來才算數。";
-  else if (caughtCount <= 7) trial = "這一路壓力數度將你吞沒, 走得有些倉皇。回頭看, 有些時刻本可以對自己好一點。";
-  else trial = "你屢屢被壓力壓垮, 這輩子走得相當辛苦。但你終究走到了這裡——這件事本身就值得肯定。";
+  const harvest = skills.length <= 3 ? "途中你練出了幾項技能, 雖不算多, 卻都是真正屬於你的。" : (skills.length <= 6 ? "你一路累積, 練出了不少本事, 底氣十足。" : "你幾乎不放過任何成長機會, 行囊滿滿。");
+  const luck = coins >= 40 ? "你四處奔波，連高處的機會都拼命抓住。" : "你把握住了部分機會, 總算沒辜負太多。";
+  const trial = caughtCount <= 2 ? "最難得的是, 你始終走在壓力之前, 從容不迫。" : (caughtCount <= 6 ? "壓力曾幾度追上你, 但你都咬牙撐住、重新出發。" : "這一路壓力數度將你吞沒, 走得有些倉皇辛苦。");
 
   const statLine = "（終點的你：能力 " + g + " · 人脈 " + r + " · 身心 " + w + "）";
-  const narrative = schoolStory + "\n\n" + uniStory + "\n\n" + workStory + "\n\n" +
-    harvest + " " + luck + "\n\n" + trial + "\n\n" + soul + "\n" + statLine;
+  const narrative = schoolStory + "\n\n" + uniStory + "\n\n" + workStory + "\n\n" + harvest + " " + luck + "\n\n" + trial + "\n\n" + soul + "\n" + statLine;
+  const score = Math.max(0, coins * 2 + skills.length * 15 + Math.round((g + r + w) / 3) + 50 - caughtCount * 10);
 
-  const coinScore = coins * 2;
-  const skillScore = skills.length * 15;
-  const statScore = Math.round((g + r + w) / 3);
-  const caughtPenalty = caughtCount * 10;
-  const score = Math.max(0, coinScore + skillScore + statScore + 50 - caughtPenalty);
-
-  let composure;
-  if (caughtCount === 0) composure = "從容不迫";
-  else if (caughtCount <= 3) composure = "跌而復起";
-  else if (caughtCount <= 7) composure = "有些倉皇";
-  else composure = "相當辛苦";
-
-  return { title, soul, score, tags, coins, skills, caughtCount, composure, caughtPenalty, narrative };
+  return { title, soul, score, tags, coins, skills, caughtCount, caughtPenalty: caughtCount * 10, narrative };
 }
 
 const Sound = {
   ctx: null, master: null, musicOn: true, sfxOn: true, musicTimer: null, musicStep: 0,
-  init() {
-    if (this.ctx) return;
-    try {
-      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-      this.master = this.ctx.createGain();
-      this.master.gain.value = 0.5;
-      this.master.connect(this.ctx.destination);
-    } catch (e) { this.ctx = null; }
-  },
+  init() { if (this.ctx) return; try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.master = this.ctx.createGain(); this.master.gain.value = 0.5; this.master.connect(this.ctx.destination); } catch (e) { this.ctx = null; } },
   resume() { if (this.ctx && this.ctx.state === "suspended") this.ctx.resume(); },
-  tone(freq, dur, type = "square", vol = 0.2, when = 0, glideTo = null) {
-    if (!this.ctx || !this.sfxOn) return;
-    const t = this.ctx.currentTime + when;
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(g); g.connect(this.master);
-    osc.start(t); osc.stop(t + dur + 0.02);
-  },
+  tone(freq, dur, type = "square", vol = 0.2, when = 0, glideTo = null) { if (!this.ctx || !this.sfxOn) return; const t = this.ctx.currentTime + when; const osc = this.ctx.createOscillator(); const g = this.ctx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, t); if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); osc.connect(g); g.connect(this.master); osc.start(t); osc.stop(t + dur + 0.02); },
   coin() { this.tone(988, 0.08, "square", 0.15); this.tone(1319, 0.1, "square", 0.15, 0.05); },
   skill() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.12, "triangle", 0.2, i * 0.06)); },
   jump() { this.tone(320, 0.12, "square", 0.12, 0, 620); },
@@ -366,24 +242,7 @@ const Sound = {
   hit() { this.tone(200, 0.18, "sawtooth", 0.18, 0, 90); this.tone(140, 0.25, "square", 0.14, 0.02, 70); },
   fork() { [523, 587, 659].forEach((f, i) => this.tone(f, 0.15, "triangle", 0.16, i * 0.08)); },
   finish() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.3, "triangle", 0.22, i * 0.12)); },
-  startMusic() {
-    if (!this.ctx || !this.musicOn || this.musicTimer) return;
-    const melody = [440, 523, 659, 587, 523, 440, 392, 440, 523, 659, 784, 659, 587, 523, 440, 392];
-    const bass = [220, 0, 262, 0, 196, 0, 220, 0];
-    this.musicStep = 0;
-    const beat = 0.42;
-    const tick = () => {
-      if (!this.musicOn || !this.ctx) return;
-      const i = this.musicStep % melody.length;
-      const note = melody[i];
-      if (note) this.tone(note, beat * 0.9, "triangle", 0.06);
-      const b = bass[i % bass.length];
-      if (b) this.tone(b, beat * 1.6, "sine", 0.07);
-      this.musicStep++;
-      this.musicTimer = setTimeout(tick, beat * 1000);
-    };
-    tick();
-  },
+  startMusic() { if (!this.ctx || !this.musicOn || this.musicTimer) return; const melody = [440, 523, 659, 587, 523, 440, 392, 440, 523, 659, 784, 659, 587, 523, 440, 392]; const bass = [220, 0, 262, 0, 196, 0, 220, 0]; this.musicStep = 0; const tick = () => { if (!this.musicOn || !this.ctx) return; const i = this.musicStep % melody.length; if (melody[i]) this.tone(melody[i], 0.37, "triangle", 0.06); if (bass[i % bass.length]) this.tone(bass[i % bass.length], 0.67, "sine", 0.07); this.musicStep++; this.musicTimer = setTimeout(tick, 420); }; tick(); },
   stopMusic() { if (this.musicTimer) { clearTimeout(this.musicTimer); this.musicTimer = null; } },
   setMusic(on) { this.musicOn = on; if (on) this.startMusic(); else this.stopMusic(); },
   setSfx(on) { this.sfxOn = on; },
@@ -403,11 +262,7 @@ function CareerQuest() {
   const pausedRef = useRef(false);
   const keys = useRef({});
 
-  const togglePause = () => {
-    const p = !pausedRef.current;
-    pausedRef.current = p; setPaused(p);
-    if (p) Sound.stopMusic(); else if (musicOn) Sound.startMusic();
-  };
+  const togglePause = () => { const p = !pausedRef.current; pausedRef.current = p; setPaused(p); if (p) Sound.stopMusic(); else if (musicOn) Sound.startMusic(); };
   const toggleMusic = () => { const on = !musicOn; setMusicOn(on); Sound.setMusic(on); };
   const toggleSfx = () => { const on = !sfxOn; setSfxOn(on); Sound.setSfx(on); };
 
@@ -415,52 +270,27 @@ function CareerQuest() {
     stateRef.current = {
       camX: 100 - W * 0.45,
       hero: { x: 100, y: GROUND_Y - 32, vy: 0, w: 24, h: 32, onGround: true, face: 1, walkT: 0, slow: 0, flash: 0 },
-      coins: genStartCoins(),
-      npcs: genNPCs(),
-      blocks: genStartBlocks(),
-      foes: [],
-      skills: [],
-      coinCount: 0,
-      path: [],
-      nextFork: 0,
-      theme: "中一·適應校園",
-      // 三項屬性(老闆要求): 成績 / 履歷 / 身心
-      grade: 40, resume: 35, wellbeing: 60,
-      stage: "school",
-      events: [],        // 途中遇到的情境事件紀錄
-      t: 0,
-      bump: null,
-      stamina: 100,
-      wallX: -200,
-      segT: 0,
+      coins: genStartCoins(), npcs: genNPCs(), blocks: genStartBlocks(), foes: [], skills: [], plats: genStartPlats(),
+      coinCount: 0, path: [], nextFork: 0, theme: "中一·適應校園",
+      grade: 40, resume: 35, wellbeing: 60, stage: "school", events: [],
+      t: 0, bump: null, stamina: 100, wallX: -200, segT: 0,
       chaser: { name: "時間壓力", color: "#5a1080", edge: "#c840fc", style: "steady", shape: "grid" },
-      pendingEvent: null,
-      caught: 0,
-      caughtCount: 0,
-      easeBack: 0,
-      shakeT: 0,
+      pendingEvent: null, caught: 0, caughtCount: 0, easeBack: 0, shakeT: 0,
     };
   }, []);
 
-  const start = () => {
-    Sound.init(); Sound.resume(); Sound.setMusic(musicOn); Sound.setSfx(sfxOn);
-    if (musicOn) Sound.startMusic();
-    initWorld(); setResult(null); pausedRef.current = false; setPaused(false); setScreen("play");
-  };
+  const start = () => { Sound.init(); Sound.resume(); Sound.setMusic(musicOn); Sound.setSfx(sfxOn); if (musicOn) Sound.startMusic(); initWorld(); setResult(null); pausedRef.current = false; setPaused(false); setScreen("play"); };
 
   const chooseFork = (opt) => {
     const s = stateRef.current;
     s.path.push(opt);
     Sound.fork();
-    // 套用該選擇對三項屬性的影響(各有得失)
     const eff = FORK_EFFECT[opt.key];
     if (eff) {
       s.grade = Math.max(0, Math.min(100, s.grade + eff.a));
       s.resume = Math.max(0, Math.min(100, s.resume + eff.b));
       s.wellbeing = Math.max(0, Math.min(100, s.wellbeing + eff.c));
-      s.bump = { msg: eff.msg, life: 90, x: s.hero.x + 40, good: true };
     }
-    // 進入新人生階段時更新階段標記
     const fk = FORKS[s.nextFork];
     if (fk && fk.stage) s.stage = fk.stage;
     const seg = SEGMENTS[opt.key];
@@ -469,28 +299,40 @@ function CareerQuest() {
     
     seg.foes.forEach((f) => {
       const height = f.kind === "spike" ? 20 : (f.kind === "bat" ? 16 : 24);
-      s.foes.push({
-        x: base + f.dx, y: f.y0 || (GROUND_Y - height), height,
-        kind: f.kind, note: f.note, vx: f.vx || 0, vy: f.vy || 0, x0: base + f.dx, y0: f.y0 || (GROUND_Y - height)
-      });
+      s.foes.push({ x: base + f.dx, y: f.y0 || (GROUND_Y - height), height, kind: f.kind, note: f.note, vx: f.vx || 0, vy: f.vy || 0, x0: base + f.dx, y0: f.y0 || (GROUND_Y - height) });
     });
     
-    for (let i = 0; i < 12; i++) s.coins.push({ x: base + 60 + i * 58, y: GROUND_Y - 64 - (i % 3) * 22, got: false });
+    // 生成平台與滿滿的高空金幣
+    const newPlats = [
+      { dx: 240, w: 160, y: GROUND_Y - 75 },
+      { dx: 780, w: 160, y: GROUND_Y - 75 }
+    ];
+    newPlats.forEach(p => {
+        s.plats.push({ x: base + p.dx, y: p.y, w: p.w });
+        // 平台上的金幣
+        for (let i = 0; i < 4; i++) {
+            s.coins.push({ x: base + p.dx + 20 + i * 36, y: p.y - 24, got: false });
+        }
+    });
+
+    // 生成地面的金幣 (讓玩家必須權衡在天上還是在地上跑)
+    const groundCoinDx = [100, 150, 440, 480, 520, 680, 1020, 1060];
+    groundCoinDx.forEach(dx => {
+        s.coins.push({ x: base + dx, y: GROUND_Y - 24, got: false });
+    });
+
     s.theme = seg.theme;
-    if (seg.chaser) {
-      s.chaser = seg.chaser;
-      s.segT = 0;
-      s.bump = { msg: "新的追兵: " + seg.chaser.name, life: 70, x: s.hero.x + 60, good: false };
-    }
+    if (seg.chaser) { s.chaser = seg.chaser; s.segT = 0; }
+    
+    s.bump = { msg: "選擇：" + opt.label, life: 120, x: s.hero.x + 20, good: true };
+    s.wallX -= 250; 
     s.nextFork++;
     setForkData(null);
     setScreen("play");
   };
 
-  // 兩難情境的選擇: 套用得失, 回到遊戲
   const chooseEvent = (side) => {
-    const s = stateRef.current;
-    const ev = s.pendingEvent;
+    const s = stateRef.current; const ev = s.pendingEvent;
     if (ev) {
       const c = side === "a" ? ev.a : ev.b;
       s.grade = Math.max(0, Math.min(100, s.grade + (c.eff.a || 0)));
@@ -498,9 +340,7 @@ function CareerQuest() {
       s.wellbeing = Math.max(0, Math.min(100, s.wellbeing + (c.eff.c || 0)));
       s.bump = { msg: c.res, life: 100, x: s.hero.x + 40, good: true };
     }
-    s.pendingEvent = null;
-    setEventData(null);
-    setScreen("play");
+    s.pendingEvent = null; setEventData(null); setScreen("play");
   };
 
   useEffect(() => {
@@ -510,20 +350,16 @@ function CareerQuest() {
       if (["Space", "ArrowUp", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyD"].includes(e.code)) e.preventDefault();
     };
     const up = (e) => { keys.current[e.code] = false; };
-    window.addEventListener("keydown", down);
-    window.addEventListener("keyup", up);
+    window.addEventListener("keydown", down); window.addEventListener("keyup", up);
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
   }, []);
 
   useEffect(() => {
     if (screen !== "play") return;
-    let raf;
-    const ctx = canvasRef.current.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
+    let raf; const ctx = canvasRef.current.getContext("2d"); ctx.imageSmoothingEnabled = false;
 
     const loop = () => {
-      const s = stateRef.current;
-      const h = s.hero;
+      const s = stateRef.current; const h = s.hero;
       if (pausedRef.current) { draw(ctx, s); raf = requestAnimationFrame(loop); return; }
       s.t++;
       const autoAdvance = h.slow > 0 ? SCROLL * 0.45 : SCROLL;
@@ -533,88 +369,75 @@ function CareerQuest() {
 
       if (jump && h.onGround) { h.vy = JUMP_V; h.onGround = false; Sound.jump(); }
 
-      let move = autoAdvance;
-      const tired = s.stamina < 25;
+      let move = autoAdvance; const tired = s.stamina < 25;
       const spd = (h.slow > 0 ? 0.7 : 1) * (tired ? 0.65 : 1);
       const running = right && s.stamina > 0;
       if (running) { move += 1.4 * spd; s.stamina = Math.max(0, s.stamina - 0.18); }
       if (left) move -= 1.4 * spd;
       if (tired) move *= 0.75;
       if (h.slow > 0) move *= 0.5;
-      h.x += move;
-      h.face = move < 0 ? -1 : 1;
+      h.x += move; h.face = move < 0 ? -1 : 1;
       if (Math.abs(move) > 0.3 && h.onGround) h.walkT += 0.25;
 
       s.stamina = Math.max(0, s.stamina - 0.04);
       h.vy += GRAVITY;
       h.y += h.vy;
-      if (h.y >= GROUND_Y - h.h) { h.y = GROUND_Y - h.h; h.vy = 0; h.onGround = true; }
 
-      const camTarget = h.x - (W * 0.45);
-      s.camX += (camTarget - s.camX) * 0.12;
+      // 檢查平台碰撞
+      let landedOnPlatform = false;
+      s.plats.forEach(p => {
+          if (h.x + h.w - 6 > p.x && h.x + 6 < p.x + p.w) {
+              if (h.vy >= 0 && (h.y + h.h - h.vy) <= p.y + 4 && h.y + h.h >= p.y) {
+                  h.y = p.y - h.h; h.vy = 0; h.onGround = true; landedOnPlatform = true;
+              }
+          }
+      });
+      
+      if (!landedOnPlatform && h.y >= GROUND_Y - h.h) { h.y = GROUND_Y - h.h; h.vy = 0; h.onGround = true; }
 
-      if (h.slow > 0) h.slow--;
-      if (h.flash > 0) h.flash--;
+      const camTarget = h.x - (W * 0.45); s.camX += (camTarget - s.camX) * 0.12;
+
+      if (h.slow > 0) h.slow--; if (h.flash > 0) h.flash--;
       if (s.caught > 0) { s.caught--; h.flash = Math.max(h.flash, s.caught > 0 ? 6 : 0); }
 
       const st = s.chaser.style;
       let chaserSpeed = SCROLL + 0.55;
-      if (st === "slow") chaserSpeed = SCROLL + 0.35;
-      else if (st === "accel") chaserSpeed = SCROLL + 0.45 + Math.min(0.5, s.segT / 2000);
-      else if (st === "surge") chaserSpeed = SCROLL + 0.55 + 0.35 * Math.sin(s.segT * 0.05);
-      else if (st === "lunge") chaserSpeed = SCROLL + (Math.sin(s.segT * 0.045) > 0.55 ? 1.3 : 0.3);
-      else if (st === "erratic") chaserSpeed = SCROLL + 0.35 + 0.6 * Math.abs(Math.sin(s.segT * 0.08));
+      if (st === "slow") chaserSpeed = SCROLL + 0.35; else if (st === "accel") chaserSpeed = SCROLL + 0.45 + Math.min(0.5, s.segT / 2000); else if (st === "surge") chaserSpeed = SCROLL + 0.55 + 0.35 * Math.sin(s.segT * 0.05); else if (st === "lunge") chaserSpeed = SCROLL + (Math.sin(s.segT * 0.045) > 0.55 ? 1.3 : 0.3); else if (st === "erratic") chaserSpeed = SCROLL + 0.35 + 0.6 * Math.abs(Math.sin(s.segT * 0.08));
 
-      if (h.slow > 0) chaserSpeed += 1.4;
-      if (s.stamina <= 0) chaserSpeed += 0.6;
-      s.segT = (s.segT || 0) + 1;
-      s.wallX += chaserSpeed;
+      if (h.slow > 0) chaserSpeed += 1.4; if (s.stamina <= 0) chaserSpeed += 0.6;
+      s.segT = (s.segT || 0) + 1; s.wallX += chaserSpeed;
       
-      const maxLag = 340;
-      if (s.wallX < h.x - maxLag) s.wallX = h.x - maxLag;
-      const wallScreen = s.wallX - s.camX;
-      s.shakeT = wallScreen > W * 0.28 ? 1 : 0;
+      const maxLag = 340; if (s.wallX < h.x - maxLag) s.wallX = h.x - maxLag;
+      s.shakeT = (s.wallX - s.camX) > W * 0.28 ? 1 : 0;
       
       if (h.x < s.wallX + 20 && s.caught === 0) {
-        s.caught = 90;
-        s.caughtCount++;
-        Sound.hit();
-        const lostCoins = Math.min(s.coinCount, 2);
-        s.coinCount -= lostCoins;
-        s.stamina = Math.max(0, s.stamina - 18);
-        s.easeBack = 30;
-        s.bump = { msg: "被追上!  機會 -" + lostCoins + "  總評扣分", life: 70, x: h.x, good: false };
+        s.caught = 90; s.caughtCount++; Sound.hit();
+        const lostCoins = Math.min(s.coinCount, 2); s.coinCount -= lostCoins; s.stamina = Math.max(0, s.stamina - 18); s.easeBack = 30;
+        s.bump = { msg: "被追上! 機會-" + lostCoins, life: 70, x: h.x, good: false };
       }
       if (s.easeBack > 0) { s.wallX -= 2.2; s.easeBack--; }
 
-      // 途中的兩難情境事件
       if (!s.pendingEvent) {
         const ev = EVENTS.find((e) => !s.events.includes(e.title) && h.x >= e.x);
-        if (ev) {
-          s.pendingEvent = ev; s.events.push(ev.title);
-          Sound.fork();
-          setEventData(ev); setScreen("event"); return;
-        }
+        if (ev) { s.pendingEvent = ev; s.events.push(ev.title); Sound.fork(); setEventData(ev); setScreen("event"); return; }
       }
 
       if (s.nextFork < FORKS.length) {
         const f = FORKS[s.nextFork];
-        if (h.x >= f.x) { setForkData({ fork: f }); setScreen("fork"); return; }
+        if (h.x >= f.x) {
+          setForkData({ fork: f }); setScreen("fork"); return;
+        }
       }
 
       s.coins.forEach((c) => {
         if (!c.got && Math.abs(c.x - (h.x + h.w / 2)) < 22 && Math.abs(c.y - (h.y + h.h / 2)) < 26) {
-          c.got = true; s.coinCount++; Sound.coin();
-          s.stamina = Math.min(100, s.stamina + 10); // 修改：金幣回血量降低到 10
+          c.got = true; s.coinCount++; Sound.coin(); s.stamina = Math.min(100, s.stamina + 10);
         }
       });
 
-      // ── 新增: 路人加油互動 ──
       s.npcs.forEach((n) => {
         if (!n.cheered && Math.abs(n.x - h.x) < 40) {
-          n.cheered = true;
-          s.bump = { msg: "🗣 " + n.msg, life: 60, x: n.x, good: true };
-          s.stamina = Math.min(100, s.stamina + 15); // 路人的鼓勵恢復 15 點精力
+          n.cheered = true; s.bump = { msg: "🗣 " + n.msg, life: 60, x: n.x, good: true }; s.stamina = Math.min(100, s.stamina + 15);
         }
       });
 
@@ -622,81 +445,57 @@ function CareerQuest() {
         if (b.hit) return;
         const overlapX = h.x + h.w > b.x && h.x < b.x + 32;
         if (overlapX && h.vy < 0 && h.y <= b.y + 32 && h.y >= b.y + 6) {
-          b.hit = true; if (!s.skills.includes(b.skill)) { s.skills.push(b.skill); Sound.skill(); } h.vy = 1;
-          s.bump = { msg: "+ " + b.skill, life: 60, x: b.x, good: true };
+          b.hit = true; if (!s.skills.includes(b.skill)) { s.skills.push(b.skill); Sound.skill(); } h.vy = 1; s.bump = { msg: "+ " + b.skill, life: 60, x: b.x, good: true };
         } else if (overlapX && h.vy >= 0 && h.y + h.h >= b.y && h.y + h.h <= b.y + 22) {
           h.y = b.y - h.h; h.vy = 0; h.onGround = true;
-          b.hit = true; if (!s.skills.includes(b.skill)) { s.skills.push(b.skill); Sound.skill(); }
-          s.bump = { msg: "+ " + b.skill, life: 60, x: b.x, good: true };
+          b.hit = true; if (!s.skills.includes(b.skill)) { s.skills.push(b.skill); Sound.skill(); } s.bump = { msg: "+ " + b.skill, life: 60, x: b.x, good: true };
         }
       });
 
       s.foes.forEach((o) => {
-        if (o.kind === "goomba") {
-          o.x += o.vx;
-          if (o.x < o.x0 - 60 || o.x > o.x0 + 20) o.vx *= -1;
-        } else if (o.kind === "bat") {
+        if (o.kind === "goomba") { o.x += o.vx; if (o.x < o.x0 - 60 || o.x > o.x0 + 20) o.vx *= -1; } 
+        else if (o.kind === "bat") {
           const triggerDist = W * 0.4; 
-          const distX = h.x + h.w / 2 - (o.x + 11);
-          const distY = h.y + h.h / 2 - (o.y + 8);
+          const distX = h.x + h.w / 2 - (o.x + 11), distY = h.y + h.h / 2 - (o.y + 8);
           const dist = Math.sqrt(distX * distX + distY * distY);
 
           if (dist < triggerDist && !o.dodged && !o.paidThrough) {
-            const maxBatV = 2.2; 
-            const batAcc = 0.08; 
+            const maxBatV = 2.2, batAcc = 0.08; 
             if (distX > 0) o.vx += batAcc; else o.vx -= batAcc;
             if (distY > 0) o.vy += batAcc; else o.vy -= batAcc;
-            o.vx = Math.max(-maxBatV, Math.min(maxBatV, o.vx));
-            o.vy = Math.max(-maxBatV, Math.min(maxBatV, o.vy));
-            
+            o.vx = Math.max(-maxBatV, Math.min(maxBatV, o.vx)); o.vy = Math.max(-maxBatV, Math.min(maxBatV, o.vy));
             if (o.y < 40) { o.y = 40; o.vy *= -0.5; }
             if (o.y + 16 > GROUND_Y - 10) { o.y = GROUND_Y - 26; o.vy *= -0.5; } 
-            o.x += o.vx;
-            o.y += o.vy;
-          } else {
-            o.x += o.vx * 0.5; 
-            o.y += (Math.sin(s.t * 0.1) * 1.5); 
-          }
+            o.x += o.vx; o.y += o.vy;
+          } else { o.x += o.vx * 0.5; o.y += (Math.sin(s.t * 0.1) * 1.5); }
+        }
+
+        if (o.kind === "bat" && !o.dodged && !o.paidThrough && h.x > o.x + 30) {
+            o.dodged = true; Sound.dodge(); s.bump = { msg: "擺脫:" + o.note, life: 45, x: o.x, good: true };
         }
 
         if (o.dodged || o.paidThrough) return;
-        const ox = o.x;
-        const feet = h.y + h.h;
-        const solidTop = o.kind === "bat" ? o.y : GROUND_Y - o.height;
-        const hitBoxW = o.kind === "bat" ? 22 : 26;
+        const ox = o.x, feet = h.y + h.h, solidTop = o.kind === "bat" ? o.y : GROUND_Y - o.height, hitBoxW = o.kind === "bat" ? 22 : 26;
         const xOverlap = h.x + h.w - 2 > ox && h.x + 2 < ox + hitBoxW;
-        
         if (!xOverlap) return;
 
         if (o.kind === "bat") {
           if (feet <= o.y + 16 && feet >= o.y - 8 && h.vy >= 0) {
-            o.dodged = true; Sound.dodge();
-            s.bump = { msg: "擊退:" + o.note, life: 45, x: ox, good: true };
-            h.vy = JUMP_V * 0.6; h.onGround = false;
+            o.dodged = true; Sound.dodge(); s.bump = { msg: "擊退:" + o.note, life: 45, x: ox, good: true }; h.vy = JUMP_V * 0.6; h.onGround = false;
           } else {
-            o.paidThrough = true;
-            h.flash = 40; h.slow = 55;
-            if (s.coinCount > 0) s.coinCount--;
-            s.stamina = Math.max(0, s.stamina - 15); 
-            s.bump = { msg: "被「" + o.note + "」纏上!", life: 55, x: ox, good: false };
+            o.paidThrough = true; h.flash = 40; h.slow = 55; if (s.coinCount > 0) s.coinCount--; s.stamina = Math.max(0, s.stamina - 15); s.bump = { msg: "被纏上! 減速", life: 55, x: ox, good: false };
           }
         } else {
           if (feet <= solidTop + 12) {
-            o.dodged = true; Sound.dodge();
-            s.bump = { msg: "繞過:" + o.note, life: 45, x: ox, good: true };
+            o.dodged = true; Sound.dodge(); s.bump = { msg: "繞過:" + o.note, life: 45, x: ox, good: true };
           } else {
-            o.paidThrough = true;
-            h.flash = 40; h.slow = 55;
-            if (s.coinCount > 0) s.coinCount--;
-            s.bump = { msg: "被「" + o.note + "」絆住! 減速中", life: 55, x: ox, good: false };
+            o.paidThrough = true; h.flash = 40; h.slow = 55; if (s.coinCount > 0) s.coinCount--; s.bump = { msg: "被絆住! 減速", life: 55, x: ox, good: false };
           }
         }
       });
 
       if (s.bump) { s.bump.life--; if (s.bump.life <= 0) s.bump = null; }
-
       setHud({ coins: s.coinCount, skills: [...s.skills], dist: Math.min(100, Math.round((h.x / FLAG_X) * 100)), theme: s.theme, stamina: Math.round(s.stamina), grade: Math.round(s.grade), resume: Math.round(s.resume), wellbeing: Math.round(s.wellbeing), stage: s.stage });
-
       if (h.x >= FLAG_X) { Sound.finish(); Sound.stopMusic(); setResult(assess(s.path, s.coinCount, s.skills, s.caughtCount, { grade: Math.round(s.grade), resume: Math.round(s.resume), wellbeing: Math.round(s.wellbeing) })); setScreen("end"); return; }
 
       draw(ctx, s);
@@ -710,29 +509,25 @@ function CareerQuest() {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, fontFamily: "'Courier New', monospace", padding: 16, background: "#181018", minHeight: "100vh", color: C.text }}>
       <h1 style={{ fontSize: 26, letterSpacing: 3, margin: "4px 0 0", color: C.coin, textShadow: "3px 3px 0 " + C.brickDk, fontWeight: 900 }}>★ 人生規劃大冒險 ★</h1>
-      <p style={{ margin: 0, fontSize: 12, color: "#a0a0c0", letterSpacing: 1 }}>瑪利歐風 · 每條路都有荊棘 · 你的選擇, 你的總評</p>
+      <p style={{ margin: 0, fontSize: 12, color: "#a0a0c0", letterSpacing: 1 }}>高空金幣平台誘惑 · UI彈窗選擇人生 · 專屬總評</p>
 
       <div style={{ position: "relative", width: W, maxWidth: "100%" }}>
-        <canvas ref={canvasRef} width={W} height={H}
-          style={{ width: "100%", imageRendering: "pixelated", border: "4px solid " + C.brickDk, borderRadius: 4, boxShadow: "0 0 0 4px #000, 0 8px 24px rgba(0,0,0,.6)", background: C.sky, display: screen === "intro" || screen === "end" ? "none" : "block" }} />
+        <canvas ref={canvasRef} width={W} height={H} style={{ width: "100%", imageRendering: "pixelated", border: "4px solid " + C.brickDk, borderRadius: 4, boxShadow: "0 0 0 4px #000, 0 8px 24px rgba(0,0,0,.6)", background: C.sky, display: screen === "intro" || screen === "end" ? "none" : "block" }} />
 
-        {(screen === "play" || screen === "fork") && (
+        {screen === "play" && (
           <>
             <div style={{ position: "absolute", top: 8, left: 8, right: 8, display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 700, pointerEvents: "none", textShadow: "2px 2px 0 #000" }}>
               <span>💰 機會 {hud.coins}</span>
               <span>🎯 進度 {hud.dist}%</span>
               <span>⭐ 技能 {hud.skills.length}</span>
             </div>
-            <div style={{ position: "absolute", top: 30, left: 0, right: 0, textAlign: "center", fontSize: 12, color: C.coin, fontWeight: 700, pointerEvents: "none", textShadow: "2px 2px 0 #000", letterSpacing: 1 }}>
-              〔 {hud.theme} 〕
-            </div>
+            <div style={{ position: "absolute", top: 30, left: 0, right: 0, textAlign: "center", fontSize: 12, color: C.coin, fontWeight: 700, pointerEvents: "none", textShadow: "2px 2px 0 #000", letterSpacing: 1 }}>〔 {hud.theme} 〕</div>
             <div style={{ position: "absolute", top: 48, left: "50%", transform: "translateX(-50%)", width: 160, pointerEvents: "none" }}>
               <div style={{ fontSize: 9, color: "#c0f0c0", textAlign: "center", textShadow: "1px 1px 0 #000", marginBottom: 2 }}>精力 {hud.stamina}</div>
               <div style={{ width: "100%", height: 8, background: "#000a", border: "1px solid #60a060", borderRadius: 4, overflow: "hidden" }}>
                 <div style={{ width: hud.stamina + "%", height: "100%", background: hud.stamina > 30 ? "#40d060" : "#e04040", transition: "width .1s" }} />
               </div>
             </div>
-            {/* 三項屬性: 成績 / 履歷 / 身心 */}
             <div style={{ position: "absolute", top: 74, left: "50%", transform: "translateX(-50%)", width: 200, pointerEvents: "none", display: "flex", flexDirection: "column", gap: 3 }}>
               {[[statName(hud.stage,0), hud.grade, "#4890fc"], [statName(hud.stage,1), hud.resume, "#fcd800"], ["身心", hud.wellbeing, "#ff74b4"]].map(([label, val, col]) => (
                 <div key={label} style={{ display: "flex", alignItems: "center", gap: 5 }}>
@@ -746,23 +541,18 @@ function CareerQuest() {
             </div>
           </>
         )}
-        {(screen === "play" || screen === "fork") && hud.skills.length > 0 && (
+        {screen === "play" && hud.skills.length > 0 && (
           <div style={{ position: "absolute", bottom: 8, left: 8, display: "flex", gap: 4, flexWrap: "wrap", fontSize: 11, pointerEvents: "none", maxWidth: W - 20 }}>
             {hud.skills.map((sk) => (<span key={sk} style={{ background: "#000a", border: "1px solid " + C.coin, padding: "1px 6px", borderRadius: 3, textShadow: "1px 1px 0 #000" }}>⭐{sk}</span>))}
           </div>
         )}
-
         {screen === "play" && (
           <div style={{ position: "absolute", top: 26, right: 8, display: "flex", gap: 4 }}>
             <button onClick={toggleMusic} title="音樂" style={audioBtn(musicOn)}>{musicOn ? "♪" : "♪̶"}</button>
             <button onClick={toggleSfx} title="音效" style={audioBtn(sfxOn)}>{sfxOn ? "🔊" : "🔇"}</button>
-            <button onClick={togglePause} style={{
-              fontFamily: "'Courier New', monospace", fontSize: 12, fontWeight: 700, color: "#fff", background: "#000a",
-              border: "2px solid " + C.coin, borderRadius: 4, padding: "2px 8px", cursor: "pointer", textShadow: "1px 1px 0 #000",
-            }}>{paused ? "▶ 繼續" : "❚❚ 暫停"}</button>
+            <button onClick={togglePause} style={{ fontFamily: "'Courier New', monospace", fontSize: 12, fontWeight: 700, color: "#fff", background: "#000a", border: "2px solid " + C.coin, borderRadius: 4, padding: "2px 8px", cursor: "pointer", textShadow: "1px 1px 0 #000" }}>{paused ? "▶ 繼續" : "❚❚ 暫停"}</button>
           </div>
         )}
-
         {screen === "play" && paused && (
           <div style={overlay}>
             <div style={{ ...panel, borderColor: C.pipe }}>
@@ -782,10 +572,9 @@ function CareerQuest() {
               <div style={{ fontSize: 12, color: "#c0c0d0", letterSpacing: 2 }}>◆ {forkData.fork.title} ◆</div>
               <div style={{ fontSize: 16, color: C.coin, margin: "6px 0 18px", letterSpacing: 1, lineHeight: 1.6 }}>{forkData.fork.prompt}</div>
               <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-                {[forkData.fork.up, forkData.fork.down].map((opt, i) => (
+                {[forkData.fork.a, forkData.fork.b].map((opt, i) => (
                   <button key={opt.label} onClick={() => chooseFork(opt)} style={{ ...pixelBtn, background: i === 0 ? C.pipe : C.hero, borderColor: i === 0 ? C.pipeDk : C.brickDk, display: "flex", flexDirection: "column", gap: 3, minWidth: 150 }}>
-                    <span style={{ fontSize: 10, opacity: .85 }}>{i === 0 ? "↑ 上路" : "↓ 下路"}</span>
-                    <span>{opt.label}</span>
+                    <span style={{ fontSize: 14 }}>{opt.label}</span>
                     <span style={{ fontSize: 10, opacity: .9, fontWeight: 400, letterSpacing: 0, color: "#ffe89a" }}>{opt.sub}</span>
                   </button>
                 ))}
@@ -798,7 +587,7 @@ function CareerQuest() {
         {screen === "event" && eventData && (
           <div style={overlay}>
             <div style={{ ...panel, maxWidth: 460 }}>
-              <div style={{ fontSize: 12, color: "#c0c0d0", letterSpacing: 2 }}>◆ {eventData.title} ◆</div>
+              <div style={{ fontSize: 12, color: "#c0c0d0", letterSpacing: 2 }}>◆ 突發事件: {eventData.title} ◆</div>
               <div style={{ fontSize: 15, color: "#fff", margin: "10px 0 18px", lineHeight: 1.7 }}>{eventData.scene}</div>
               <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
                 {[["a", eventData.a], ["b", eventData.b]].map(([side, c], i) => (
@@ -810,7 +599,6 @@ function CareerQuest() {
                   </button>
                 ))}
               </div>
-              <div style={{ fontSize: 10, color: "#8080a0", marginTop: 14 }}>兩個都可以 · 差別只在你想成為怎樣的人</div>
             </div>
           </div>
         )}
@@ -821,9 +609,9 @@ function CareerQuest() {
           <h2 style={{ color: C.coin, letterSpacing: 2, marginTop: 0 }}>玩法說明</h2>
           <ul style={{ lineHeight: 1.9, fontSize: 14, paddingLeft: 20 }}>
             <li><b>空白鍵/↑</b> 跳躍，按住 <b>→</b> 快跑（會消耗精力）。</li>
-            <li>沿途撿<span style={{ color: C.coin }}>金幣</span>補<b style={{ color: "#40d060" }}>精力</b>；能跳過的<span style={{ color: "#ff8080" }}>荊棘</span>盡量跳過。精力見底或被荊棘絆住，左邊的<b style={{ color: "#c840fc" }}>壓力怪物</b>就會追上你（掉機會、扣分）。</li>
-            <li>走過<b>中學 → 大學 → 工作</b>三大人生階段，共 <b>9 個選擇路口</b>。每個選擇都會改變三項狀態（中學是<b>成績／履歷</b>，之後變成<b>能力／人脈</b>，加上<b>身心</b>）——<b>都有得有失，無法三項全滿</b>。</li>
-            <li>途中會遇到<b>兩難情境</b>（考前被約出街、補習撞校隊……），沒有標準答案。</li><li>走到<b>人生終點</b>，依你所有選擇給出一段<b>完整人生自述</b>。按 <b>P</b> 可暫停。</li>
+            <li>盡可能跳過障礙，有些路段<b>高空平台佈滿了金幣</b>，別錯過賺取機會的時機！同時平台前的尖刺可是毫不留情的喔！</li>
+            <li>走過<b>中學 → 大學 → 工作</b>三個階段。走到分岔路牌處會<b>暫停遊戲並跳出人生選擇框</b>。</li>
+            <li>每個選擇都會改變<b>能力／人脈／身心</b>（都有得有失）。抵達人生終點後，會結算一份專屬的<b>人生自述</b>。</li>
           </ul>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
             <button onClick={start} style={{ ...pixelBtn, background: C.pipe, borderColor: C.pipeDk }}>▶ 從中一開始</button>
@@ -841,27 +629,16 @@ function CareerQuest() {
           <div style={{ fontSize: 40, fontWeight: 900, color: C.coin, margin: "4px 0", textShadow: "3px 3px 0 " + C.brickDk }}>{result.score} 分</div>
           <div style={{ maxWidth: 480, margin: "10px auto 18px", textAlign: "left" }}>
             {result.narrative.split("\n\n").map((para, i) => (
-              <p key={i} style={{
-                fontSize: 14, lineHeight: 1.9,
-                color: i === result.narrative.split("\n\n").length - 1 ? C.coin : "#e0e0f0",
-                margin: "0 0 12px", fontStyle: i === result.narrative.split("\n\n").length - 1 ? "italic" : "normal",
-                textShadow: i === result.narrative.split("\n\n").length - 1 ? "1px 1px 0 " + C.brickDk : "none",
-              }}>{para}</p>
+              <p key={i} style={{ fontSize: 14, lineHeight: 1.9, color: i === result.narrative.split("\n\n").length - 1 ? C.coin : "#e0e0f0", margin: "0 0 12px", fontStyle: i === result.narrative.split("\n\n").length - 1 ? "italic" : "normal", textShadow: i === result.narrative.split("\n\n").length - 1 ? "1px 1px 0 " + C.brickDk : "none" }}>{para}</p>
             ))}
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "center", marginBottom: 14, flexWrap: "wrap" }}>
             {result.tags.map((t) => (<span key={t} style={{ background: C.pipeDk, border: "2px solid " + C.pipe, padding: "3px 12px", borderRadius: 20, fontSize: 12, fontWeight: 700 }}>{t}</span>))}
           </div>
           <div style={{ display: "flex", gap: 20, justifyContent: "center", fontSize: 13, marginBottom: 12, color: "#c0c0d0" }}>
-            <span>💰 機會 {result.coins}</span>
-            <span>⭐ 技能 {result.skills.length}</span>
-            <span style={{ color: result.caughtCount > 0 ? "#ff9090" : "#c0c0d0" }}>😰 被追上 {result.caughtCount} 次{result.caughtPenalty > 0 ? "  (−" + result.caughtPenalty + "分)" : ""}</span>
+            <span>💰 機會 {result.coins}</span><span>⭐ 技能 {result.skills.length}</span>
+            <span style={{ color: result.caughtCount > 0 ? "#ff9090" : "#c0c0d0" }}>😰 被追上 {result.caughtCount} 次{result.caughtPenalty > 0 ? " (−" + result.caughtPenalty + "分)" : ""}</span>
           </div>
-          {result.skills.length > 0 && (
-            <div style={{ display: "flex", gap: 6, justifyContent: "center", flexWrap: "wrap", marginBottom: 20 }}>
-              {result.skills.map((sk) => (<span key={sk} style={{ background: "#000", border: "1px solid " + C.coin, padding: "2px 8px", borderRadius: 3, fontSize: 12 }}>⭐{sk}</span>))}
-            </div>
-          )}
           <button onClick={start} style={{ ...pixelBtn, background: C.hero, borderColor: C.brickDk }}>↻ 換條路再走一次</button>
         </div>
       )}
@@ -870,308 +647,90 @@ function CareerQuest() {
 }
 
 function draw(ctx, s) {
-  const cam = s.camX;
-  ctx.save();
-  if (s.shakeT) {
-    const dx = (Math.random() - 0.5) * 4, dy = (Math.random() - 0.5) * 4;
-    ctx.translate(dx, dy);
-  }
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, C.skyDeep); g.addColorStop(1, C.sky);
-  ctx.fillStyle = g; ctx.fillRect(-4, -4, W + 8, H + 8);
-  drawClouds(ctx, cam);
+  const cam = s.camX; ctx.save();
+  if (s.shakeT) { const dx = (Math.random() - 0.5) * 4, dy = (Math.random() - 0.5) * 4; ctx.translate(dx, dy); }
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, C.skyDeep); g.addColorStop(1, C.sky);
+  ctx.fillStyle = g; ctx.fillRect(-4, -4, W + 8, H + 8); drawClouds(ctx, cam);
   
-  ctx.fillStyle = "#fff4"; ctx.font = "bold 16px monospace"; ctx.textAlign = "center";
-  const msgX = (FLAG_X / 2) - cam * 0.4;
-  ctx.fillText("小心空中的誘惑陷阱！", msgX, 60); 
-  ctx.textAlign = "left";
-
   drawHills(ctx, cam);
   ctx.fillStyle = C.ground; ctx.fillRect(-4, GROUND_Y, W + 8, H - GROUND_Y + 8);
   ctx.fillStyle = C.groundTop; ctx.fillRect(-4, GROUND_Y, W + 8, 8);
   ctx.fillStyle = C.grass; ctx.fillRect(-4, GROUND_Y - 6, W + 8, 8);
-  ctx.fillStyle = C.brickDk;
-  for (let x = -(cam % 32); x < W; x += 32) { ctx.fillRect(x, GROUND_Y + 20, 30, 2); ctx.fillRect(x + 15, GROUND_Y + 40, 2, 20); }
-  FORKS.forEach((f, i) => { if (i >= s.nextFork) { const sx = f.x - cam; if (sx > -60 && sx < W + 60) drawSign(ctx, sx, GROUND_Y - 60); } });
-  s.foes.forEach((o) => drawFoe(ctx, o, cam));
-  s.blocks.forEach((b) => drawSkillBlock(ctx, b.x - cam, b.y, b.hit, b.color, b.skill));
-  s.coins.forEach((c) => { if (!c.got) drawCoin(ctx, c.x - cam, c.y, s.t); });
-  s.npcs.forEach((n) => drawNPC(ctx, n, n.x - cam, s.t));
-  drawFlag(ctx, FLAG_X - cam);
-  drawHero(ctx, s.hero, cam);
-  drawWall(ctx, s.wallX - cam, s.t, s.chaser);
+  ctx.fillStyle = C.brickDk; for (let x = -(cam % 32); x < W; x += 32) { ctx.fillRect(x, GROUND_Y + 20, 30, 2); ctx.fillRect(x + 15, GROUND_Y + 40, 2, 20); }
+  
+  s.plats.forEach(p => {
+      const px = p.x - cam;
+      if (px < W && px + p.w > -50) {
+          ctx.fillStyle = C.brickDk; ctx.fillRect(px, p.y, p.w, 12);
+          ctx.fillStyle = C.block; ctx.fillRect(px, p.y, p.w, 4);
+      }
+  });
+
+  FORKS.forEach((f, i) => { 
+      if (i >= s.nextFork) { 
+          const sx = f.x - cam; 
+          if (sx > -60 && sx < W + 60) drawSign(ctx, sx, GROUND_Y - 60); 
+      } 
+  });
+
+  s.foes.forEach((o) => drawFoe(ctx, o, cam)); s.blocks.forEach((b) => drawSkillBlock(ctx, b.x - cam, b.y, b.hit, b.color, b.skill));
+  s.coins.forEach((c) => { if (!c.got) drawCoin(ctx, c.x - cam, c.y, s.t); }); s.npcs.forEach((n) => drawNPC(ctx, n, n.x - cam, s.t));
+  drawFlag(ctx, FLAG_X - cam); drawHero(ctx, s.hero, cam); drawWall(ctx, s.wallX - cam, s.t, s.chaser);
   if (s.bump) {
-    const bx = s.bump.x - cam;
-    ctx.font = "bold 12px monospace"; ctx.textAlign = "center";
-    const tw = ctx.measureText(s.bump.msg).width + 12;
-    ctx.fillStyle = "#000c"; ctx.fillRect(bx - tw / 2, GROUND_Y - 150, tw, 20);
-    ctx.fillStyle = s.bump.good ? C.coin : "#ff8080"; ctx.fillText(s.bump.msg, bx, GROUND_Y - 136);
-    ctx.textAlign = "left";
+    const bx = s.bump.x - cam; ctx.font = "bold 12px monospace"; ctx.textAlign = "center";
+    const tw = ctx.measureText(s.bump.msg).width + 12; ctx.fillStyle = "#000c"; ctx.fillRect(bx - tw / 2, GROUND_Y - 150, tw, 20);
+    ctx.fillStyle = s.bump.good ? C.coin : "#ff8080"; ctx.fillText(s.bump.msg, bx, GROUND_Y - 136); ctx.textAlign = "left";
   }
   ctx.restore();
 }
 
-function hexToRgba(hex, a) {
-  const h = hex.replace("#", "");
-  const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
-  return "rgba(" + r + "," + g + "," + b + "," + a + ")";
-}
-
-function drawWall(ctx, edgeX, t, chaser) {
-  if (edgeX < -20) return;
-  const x = edgeX;
-  const body = chaser.color, edge = chaser.edge;
-  const grad = ctx.createLinearGradient(x - 100, 0, x, 0);
-  grad.addColorStop(0, hexToRgba(body, 0.08));
-  grad.addColorStop(0.5, hexToRgba(body, 0.55));
-  grad.addColorStop(1, hexToRgba(body, 0.9));
-  ctx.fillStyle = grad;
-  ctx.fillRect(-4, -4, x + 4, H + 8);
-
+function hexToRgba(hex, a) { const h = hex.replace("#", ""); return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + a + ")"; }
+function drawWall(ctx, x, t, chaser) {
+  if (x < -20) return; const body = chaser.color, edge = chaser.edge, grad = ctx.createLinearGradient(x - 100, 0, x, 0); grad.addColorStop(0, hexToRgba(body, 0.08)); grad.addColorStop(0.5, hexToRgba(body, 0.55)); grad.addColorStop(1, hexToRgba(body, 0.9));
+  ctx.fillStyle = grad; ctx.fillRect(-4, -4, x + 4, H + 8);
   const shape = chaser.shape || "grid";
-
   if (shape === "grid") {
-    ctx.fillStyle = edge;
-    for (let y = 0; y < H; y += 26) {
-      for (let gx = 0; gx < 3; gx++) {
-        const px = x - 20 - gx * 22 + Math.sin((y + t * 3) * 0.1) * 3;
-        ctx.globalAlpha = 0.5 - gx * 0.13;
-        ctx.fillRect(px, y + 3, 16, 20);
-      }
-    }
-    ctx.globalAlpha = 1;
-    for (let y = -4; y < H; y += 16) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 10, y + 8); ctx.lineTo(x, y + 16); ctx.fill(); }
-  } else if (shape === "wave") {
-    for (let w = 0; w < 4; w++) {
-      ctx.fillStyle = hexToRgba(edge, 0.5 - w * 0.1);
-      ctx.beginPath();
-      ctx.moveTo(x - w * 18, 0);
-      for (let y = 0; y <= H; y += 10) {
-        ctx.lineTo(x - w * 18 + Math.sin((y + t * 5 + w * 30) * 0.06) * 14, y);
-      }
-      ctx.lineTo(-4, H); ctx.lineTo(-4, 0); ctx.closePath(); ctx.fill();
-    }
-  } else if (shape === "spiral") {
-    ctx.strokeStyle = edge; ctx.lineWidth = 3;
-    const cx = x - 40, cy = H / 2;
-    ctx.beginPath();
-    for (let a = 0; a < 40; a++) {
-      const ang = a * 0.5 + t * 0.06;
-      const r = a * 2.2;
-      const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r;
-      a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-    }
-    ctx.stroke();
-    ctx.fillStyle = edge;
-    for (let y = -4; y < H; y += 18) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 12, y + 9); ctx.lineTo(x, y + 18); ctx.fill(); }
-  } else if (shape === "jaws") {
-    const open = 30 + Math.abs(Math.sin(t * 0.06)) * 55;
-    const cx = x - 10, cy = H / 2;
-    ctx.fillStyle = edge;
-    ctx.beginPath(); ctx.moveTo(cx, cy - open); ctx.lineTo(cx - 90, cy - open - 40); ctx.lineTo(cx - 90, cy); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(cx, cy + open); ctx.lineTo(cx - 90, cy + open + 40); ctx.lineTo(cx - 90, cy); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#fff";
-    for (let i = 0; i < 5; i++) {
-      const tx = cx - i * 16;
-      ctx.beginPath(); ctx.moveTo(tx, cy - open); ctx.lineTo(tx - 6, cy - open + 12); ctx.lineTo(tx - 12, cy - open); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(tx, cy + open); ctx.lineTo(tx - 6, cy + open - 12); ctx.lineTo(tx - 12, cy + open); ctx.fill();
-    }
-  } else if (shape === "blob") {
-    ctx.fillStyle = hexToRgba(edge, 0.6);
-    ctx.beginPath();
-    for (let y = 0; y <= H; y += 8) {
-      ctx.lineTo(x - 10 + Math.sin((y + t) * 0.04) * 8, y);
-    }
-    ctx.lineTo(-4, H); ctx.lineTo(-4, 0); ctx.closePath(); ctx.fill();
-    [140, 200].forEach((ey) => {
-      ctx.fillStyle = "#000"; ctx.fillRect(x - 48, ey, 26, 5);
-      ctx.strokeStyle = edge; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(x - 35, ey, 12, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-    });
-    ctx.fillStyle = "#fff"; ctx.font = "bold 12px monospace";
-    ctx.fillText("z", x - 60, 90 + Math.sin(t * 0.05) * 4);
-    ctx.fillText("Z", x - 50, 76 + Math.sin(t * 0.05 + 1) * 4);
-  } else if (shape === "eyes") {
-    ctx.fillStyle = hexToRgba("#100018", 0.5);
-    ctx.fillRect(-4, -4, x + 4, H + 8);
-    const eyePos = [[x - 30, 70], [x - 55, 120], [x - 25, 160], [x - 60, 210], [x - 35, 250], [x - 20, 110]];
-    eyePos.forEach(([ex, ey], i) => {
-      const blink = Math.sin(t * 0.05 + i * 1.3) > -0.7;
-      ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(ex, ey, 13, blink ? 11 : 2, 0, 0, Math.PI * 2); ctx.fill();
-      if (blink) {
-        ctx.fillStyle = edge; ctx.beginPath(); ctx.arc(ex + Math.sin(t * 0.08 + i) * 3, ey, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ex + 2, ey - 2, 1.5, 0, Math.PI * 2); ctx.fill();
-      }
-    });
-  }
-
-  const nameX = Math.max(46, x - 46);
-  const chars = chaser.name.split("");
-  const plateH = chars.length * 22 + 12;
-  const plateY = H / 2 - plateH / 2;
-  ctx.fillStyle = "rgba(0,0,0,0.55)";
-  ctx.fillRect(nameX - 16, plateY, 32, plateH);
-  ctx.strokeStyle = edge; ctx.lineWidth = 2;
-  ctx.strokeRect(nameX - 16, plateY, 32, plateH);
-  ctx.fillStyle = "#fff"; ctx.font = "bold 19px 'Microsoft JhengHei', monospace"; ctx.textAlign = "center";
-  chars.forEach((ch, i) => ctx.fillText(ch, nameX, plateY + 24 + i * 22));
-  ctx.textAlign = "left";
+    ctx.fillStyle = edge; for (let y = 0; y < H; y += 26) { for (let gx = 0; gx < 3; gx++) { ctx.globalAlpha = 0.5 - gx * 0.13; ctx.fillRect(x - 20 - gx * 22 + Math.sin((y + t * 3) * 0.1) * 3, y + 3, 16, 20); } } ctx.globalAlpha = 1; for (let y = -4; y < H; y += 16) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 10, y + 8); ctx.lineTo(x, y + 16); ctx.fill(); }
+  } else if (shape === "wave") { for (let w = 0; w < 4; w++) { ctx.fillStyle = hexToRgba(edge, 0.5 - w * 0.1); ctx.beginPath(); ctx.moveTo(x - w * 18, 0); for (let y = 0; y <= H; y += 10) { ctx.lineTo(x - w * 18 + Math.sin((y + t * 5 + w * 30) * 0.06) * 14, y); } ctx.lineTo(-4, H); ctx.lineTo(-4, 0); ctx.closePath(); ctx.fill(); }
+  } else if (shape === "spiral") { ctx.strokeStyle = edge; ctx.lineWidth = 3; const cx = x - 40, cy = H / 2; ctx.beginPath(); for (let a = 0; a < 40; a++) { const ang = a * 0.5 + t * 0.06, r = a * 2.2, px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r; a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); } ctx.stroke(); ctx.fillStyle = edge; for (let y = -4; y < H; y += 18) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 12, y + 9); ctx.lineTo(x, y + 18); ctx.fill(); }
+  } else if (shape === "jaws") { const open = 30 + Math.abs(Math.sin(t * 0.06)) * 55, cx = x - 10, cy = H / 2; ctx.fillStyle = edge; ctx.beginPath(); ctx.moveTo(cx, cy - open); ctx.lineTo(cx - 90, cy - open - 40); ctx.lineTo(cx - 90, cy); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx, cy + open); ctx.lineTo(cx - 90, cy + open + 40); ctx.lineTo(cx - 90, cy); ctx.closePath(); ctx.fill(); ctx.fillStyle = "#fff"; for (let i = 0; i < 5; i++) { const tx = cx - i * 16; ctx.beginPath(); ctx.moveTo(tx, cy - open); ctx.lineTo(tx - 6, cy - open + 12); ctx.lineTo(tx - 12, cy - open); ctx.fill(); ctx.beginPath(); ctx.moveTo(tx, cy + open); ctx.lineTo(tx - 6, cy + open - 12); ctx.lineTo(tx - 12, cy + open); ctx.fill(); }
+  } else if (shape === "blob") { ctx.fillStyle = hexToRgba(edge, 0.6); ctx.beginPath(); for (let y = 0; y <= H; y += 8) { ctx.lineTo(x - 10 + Math.sin((y + t) * 0.04) * 8, y); } ctx.lineTo(-4, H); ctx.lineTo(-4, 0); ctx.closePath(); ctx.fill(); [140, 200].forEach((ey) => { ctx.fillStyle = "#000"; ctx.fillRect(x - 48, ey, 26, 5); ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x - 35, ey, 12, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); }); ctx.fillStyle = "#fff"; ctx.font = "bold 12px monospace"; ctx.fillText("z", x - 60, 90 + Math.sin(t * 0.05) * 4); ctx.fillText("Z", x - 50, 76 + Math.sin(t * 0.05 + 1) * 4);
+  } else if (shape === "eyes") { ctx.fillStyle = hexToRgba("#100018", 0.5); ctx.fillRect(-4, -4, x + 4, H + 8); const eyePos = [[x - 30, 70], [x - 55, 120], [x - 25, 160], [x - 60, 210], [x - 35, 250], [x - 20, 110]]; eyePos.forEach(([ex, ey], i) => { const blink = Math.sin(t * 0.05 + i * 1.3) > -0.7; ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(ex, ey, 13, blink ? 11 : 2, 0, 0, Math.PI * 2); ctx.fill(); if (blink) { ctx.fillStyle = edge; ctx.beginPath(); ctx.arc(ex + Math.sin(t * 0.08 + i) * 3, ey, 5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ex + 2, ey - 2, 1.5, 0, Math.PI * 2); ctx.fill(); } }); }
+  const nameX = Math.max(46, x - 46), chars = chaser.name.split(""), plateH = chars.length * 22 + 12, plateY = H / 2 - plateH / 2; ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(nameX - 16, plateY, 32, plateH); ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.strokeRect(nameX - 16, plateY, 32, plateH); ctx.fillStyle = "#fff"; ctx.font = "bold 19px 'Microsoft JhengHei', monospace"; ctx.textAlign = "center"; chars.forEach((ch, i) => ctx.fillText(ch, nameX, plateY + 24 + i * 22)); ctx.textAlign = "left";
 }
-
-function drawClouds(ctx, cam) {
-  ctx.fillStyle = C.cloud;
-  const cs = [{ x: 120, y: 60 }, { x: 400, y: 90 }, { x: 700, y: 50 }, { x: 1000, y: 80 }, { x: 1400, y: 65 }, { x: 1800, y: 90 }, { x: 2200, y: 55 }, { x: 2700, y: 75 }];
-  cs.forEach((c) => {
-    const x = c.x - cam * 0.4; const wx = ((x % 3000) + 3000) % 3000 - 200;
-    if (wx > -80 && wx < W + 80) { ctx.fillRect(wx, c.y, 60, 20); ctx.fillRect(wx + 14, c.y - 12, 34, 14); ctx.fillRect(wx - 8, c.y + 6, 16, 12); ctx.fillRect(wx + 54, c.y + 6, 16, 12); }
-  });
-}
-
-function drawHills(ctx, cam) {
-  ctx.fillStyle = C.grassDk;
-  for (let i = 0; i < 8; i++) {
-    const x = i * 500 - cam * 0.6; const wx = ((x % 3200) + 3200) % 3200 - 200;
-    ctx.beginPath(); ctx.moveTo(wx - 60, GROUND_Y); ctx.quadraticCurveTo(wx, GROUND_Y - 70, wx + 60, GROUND_Y); ctx.fill();
-  }
-}
-
-function drawCoin(ctx, x, y, t) {
-  if (x < -20 || x > W + 20) return;
-  const wob = Math.sin(t * 0.15 + x) * 1.5; const wide = 4 + Math.abs(Math.sin(t * 0.1 + x)) * 6;
-  ctx.fillStyle = C.coin; ctx.fillRect(x - wide / 2, y - 8 + wob, wide, 16);
-  ctx.fillStyle = C.coinShade; ctx.fillRect(x - wide / 2, y - 8 + wob, 2, 16);
-  ctx.fillStyle = "#fff"; ctx.fillRect(x + wide / 2 - 2, y - 6 + wob, 1, 6);
-}
-
-function drawSkillBlock(ctx, x, y, hit, color, label) {
-  if (x < -40 || x > W + 40) return;
-  ctx.fillStyle = hit ? "#8a5a2a" : C.block; ctx.fillRect(x, y, 32, 32);
-  ctx.fillStyle = C.blockDk;
-  ctx.fillRect(x, y, 32, 3); ctx.fillRect(x, y + 29, 32, 3); ctx.fillRect(x, y, 3, 32); ctx.fillRect(x + 29, y, 3, 32);
-  [[4, 4], [24, 4], [4, 24], [24, 24]].forEach(([dx, dy]) => ctx.fillRect(x + dx, y + dy, 4, 4));
-  ctx.fillStyle = hit ? color : "#fff"; ctx.font = "bold 18px monospace"; ctx.textAlign = "center";
-  ctx.fillText(hit ? "★" : "?", x + 16, y + 23); ctx.textAlign = "left";
-  if (hit) { ctx.fillStyle = "#fff"; ctx.font = "bold 9px monospace"; ctx.textAlign = "center"; ctx.fillText(label, x + 16, y - 4); ctx.textAlign = "left"; }
-}
-
-function drawFoe(ctx, o, cam) {
-  const x = o.x - cam;
-  if (x < -40 || x > W + 40) return;
-  const passed = o.dodged || o.paidThrough;
-  ctx.globalAlpha = passed ? 0.35 : 1;
-  
-  if (o.kind === "goomba") {
-    const y = o.y;
-    ctx.fillStyle = C.foe; ctx.fillRect(x, y, 26, 18); ctx.fillRect(x + 3, y - 6, 20, 8);
-    ctx.fillStyle = C.foeDk; ctx.fillRect(x, y + 18, 8, 8); ctx.fillRect(x + 18, y + 18, 8, 8);
-    ctx.fillStyle = "#fff"; ctx.fillRect(x + 5, y + 2, 5, 6); ctx.fillRect(x + 16, y + 2, 5, 6);
-    ctx.fillStyle = "#000"; ctx.fillRect(x + 7, y + 4, 2, 3); ctx.fillRect(x + 18, y + 4, 2, 3);
-  } else if (o.kind === "bat") {
-    const y = o.y;
-    const t = Date.now() / 100;
-    const wingFlap = passed ? 0 : Math.sin(t) > 0 ? 1 : -1;
-    
-    ctx.fillStyle = "#301040"; 
-    ctx.fillRect(x + 6, y + 4, 10, 8); 
-    ctx.fillRect(x + 8, y + 12, 6, 2);
-    ctx.fillRect(x + 6, y, 3, 4);
-    ctx.fillRect(x + 13, y, 3, 4);
-    
-    let eyeColor = "#ff0000";
-    if (o.note === "毒品") eyeColor = "#00ff00"; 
-    else if (o.note === "作弊誘惑") eyeColor = "#00ffff"; 
-    else if (o.note === "捷徑誘惑") eyeColor = "#ff00ff"; 
-    else if (o.note === "消費主義") eyeColor = "#ffff00"; 
-    else if (o.note === "詐騙陷阱") eyeColor = "#ff8800"; 
-
-    ctx.fillStyle = eyeColor;
-    ctx.fillRect(x + 7, y + 6, 2, 2);
-    ctx.fillRect(x + 13, y + 6, 2, 2);
-    
-    ctx.fillStyle = "#402060";
-    if (wingFlap > 0) {
-        ctx.fillRect(x - 4, y - 2, 10, 6);
-        ctx.fillRect(x + 16, y - 2, 10, 6);
-    } else {
-        ctx.fillRect(x - 4, y + 6, 10, 6);
-        ctx.fillRect(x + 16, y + 6, 10, 6);
-    }
-  } else {
-    const gy = GROUND_Y;
-    ctx.fillStyle = C.spike;
-    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x + i * 10, gy); ctx.lineTo(x + i * 10 + 5, gy - o.height); ctx.lineTo(x + i * 10 + 10, gy); ctx.fill(); }
-    ctx.fillStyle = C.spikeDk; ctx.fillRect(x - 2, gy - 2, 34, 4);
-  }
-  
-  ctx.fillStyle = passed ? "#909090" : "#ffb0b0"; ctx.font = "bold 8px monospace"; ctx.textAlign = "center";
-  ctx.fillText(o.note, x + 11, o.y - (o.kind === "spike" ? 8 : (o.kind === "bat" ? 8 : 12)));
-  if (!passed) {
-    ctx.fillStyle = "#a0ffa0"; ctx.font = "bold 9px monospace";
-    ctx.fillText(o.kind === "bat" ? "踩踏擊退!" : "↑跳可繞過", x + 11, o.y - (o.kind === "spike" ? 20 : (o.kind === "bat" ? 20 : 24)));
-  }
-  ctx.textAlign = "left";
-  ctx.globalAlpha = 1;
-}
-
-function drawNPC(ctx, n, x, t) {
-  if (x < -30 || x > W + 30) return;
-  const bob = Math.floor(t / 20) % 2; const y = GROUND_Y - 26 - bob;
-  ctx.fillStyle = C.npc; ctx.fillRect(x, y, 22, 26);
-  ctx.fillStyle = C.npcDk; ctx.fillRect(x, y + 26, 6, 4); ctx.fillRect(x + 16, y + 26, 6, 4);
-  ctx.fillStyle = "#f0c090"; ctx.fillRect(x + 4, y + 4, 14, 10);
-  ctx.fillStyle = "#000"; ctx.fillRect(x + 7, y + 7, 2, 3); ctx.fillRect(x + 13, y + 7, 2, 3);
-  ctx.fillStyle = "#c04040"; ctx.fillRect(x + 8, y + 11, 6, 2);
-  
-  // ── 新增: 路人頭頂常駐文字 ──
-  if (!n.cheered) {
-    ctx.fillStyle = "#ffcc00"; 
-    ctx.font = "bold 10px monospace"; 
-    ctx.textAlign = "center";
-    const floatY = Math.sin(t * 0.05 + x) * 3; // 讓文字稍微上下浮動
-    ctx.fillText(n.msg, x + 11, y - 8 + floatY);
-    ctx.textAlign = "left";
-  }
-}
-
+function drawClouds(ctx, cam) { ctx.fillStyle = C.cloud; const cs = [{ x: 120, y: 60 }, { x: 400, y: 90 }, { x: 700, y: 50 }, { x: 1000, y: 80 }, { x: 1400, y: 65 }, { x: 1800, y: 90 }, { x: 2200, y: 55 }, { x: 2700, y: 75 }]; cs.forEach((c) => { const x = c.x - cam * 0.4; const wx = ((x % 3000) + 3000) % 3000 - 200; if (wx > -80 && wx < W + 80) { ctx.fillRect(wx, c.y, 60, 20); ctx.fillRect(wx + 14, c.y - 12, 34, 14); ctx.fillRect(wx - 8, c.y + 6, 16, 12); ctx.fillRect(wx + 54, c.y + 6, 16, 12); } }); }
+function drawHills(ctx, cam) { ctx.fillStyle = C.grassDk; for (let i = 0; i < 8; i++) { const x = i * 500 - cam * 0.6; const wx = ((x % 3200) + 3200) % 3200 - 200; ctx.beginPath(); ctx.moveTo(wx - 60, GROUND_Y); ctx.quadraticCurveTo(wx, GROUND_Y - 70, wx + 60, GROUND_Y); ctx.fill(); } }
+function drawCoin(ctx, x, y, t) { if (x < -20 || x > W + 20) return; const wob = Math.sin(t * 0.15 + x) * 1.5; const wide = 4 + Math.abs(Math.sin(t * 0.1 + x)) * 6; ctx.fillStyle = C.coin; ctx.fillRect(x - wide / 2, y - 8 + wob, wide, 16); ctx.fillStyle = C.coinShade; ctx.fillRect(x - wide / 2, y - 8 + wob, 2, 16); ctx.fillStyle = "#fff"; ctx.fillRect(x + wide / 2 - 2, y - 6 + wob, 1, 6); }
+function drawSkillBlock(ctx, x, y, hit, color, label) { if (x < -40 || x > W + 40) return; ctx.fillStyle = hit ? "#8a5a2a" : C.block; ctx.fillRect(x, y, 32, 32); ctx.fillStyle = C.blockDk; ctx.fillRect(x, y, 32, 3); ctx.fillRect(x, y + 29, 32, 3); ctx.fillRect(x, y, 3, 32); ctx.fillRect(x + 29, y, 3, 32); [[4, 4], [24, 4], [4, 24], [24, 24]].forEach(([dx, dy]) => ctx.fillRect(x + dx, y + dy, 4, 4)); ctx.fillStyle = hit ? color : "#fff"; ctx.font = "bold 18px monospace"; ctx.textAlign = "center"; ctx.fillText(hit ? "★" : "?", x + 16, y + 23); ctx.textAlign = "left"; if (hit) { ctx.fillStyle = "#fff"; ctx.font = "bold 9px monospace"; ctx.textAlign = "center"; ctx.fillText(label, x + 16, y - 4); ctx.textAlign = "left"; } }
 function drawSign(ctx, x, y) {
   ctx.fillStyle = "#8a5a2a"; ctx.fillRect(x + 8, y, 4, 60);
   ctx.fillStyle = "#5a3a18"; ctx.fillRect(x - 14, y - 8, 48, 24);
   ctx.strokeStyle = "#c8a060"; ctx.lineWidth = 2; ctx.strokeRect(x - 14, y - 8, 48, 24);
   ctx.fillStyle = C.coin; ctx.font = "bold 11px monospace"; ctx.textAlign = "center"; ctx.fillText("分岔", x + 10, y + 8); ctx.textAlign = "left";
 }
-
-function drawFlag(ctx, x) {
-  if (x < -40 || x > W + 100) return;
-  ctx.fillStyle = "#c0c0c0"; ctx.fillRect(x, GROUND_Y - 200, 6, 200);
-  ctx.fillStyle = "#e0e000"; ctx.beginPath(); ctx.arc(x + 3, GROUND_Y - 200, 8, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = C.hero; ctx.beginPath(); ctx.moveTo(x + 6, GROUND_Y - 190); ctx.lineTo(x + 50, GROUND_Y - 176); ctx.lineTo(x + 6, GROUND_Y - 162); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.font = "bold 12px monospace"; ctx.fillText("★", x + 18, GROUND_Y - 172);
-  ctx.fillStyle = "#404040"; ctx.fillRect(x - 20, GROUND_Y - 20, 48, 20);
-  ctx.fillStyle = C.coin; ctx.font = "bold 9px monospace"; ctx.textAlign = "center"; ctx.fillText("終點", x + 3, GROUND_Y - 6); ctx.textAlign = "left";
+function drawFoe(ctx, o, cam) {
+  const x = o.x - cam; if (x < -40 || x > W + 40) return; const passed = o.dodged || o.paidThrough; ctx.globalAlpha = passed ? 0.35 : 1;
+  if (o.kind === "goomba") {
+    const y = o.y; ctx.fillStyle = C.foe; ctx.fillRect(x, y, 26, 18); ctx.fillRect(x + 3, y - 6, 20, 8); ctx.fillStyle = C.foeDk; ctx.fillRect(x, y + 18, 8, 8); ctx.fillRect(x + 18, y + 18, 8, 8); ctx.fillStyle = "#fff"; ctx.fillRect(x + 5, y + 2, 5, 6); ctx.fillRect(x + 16, y + 2, 5, 6); ctx.fillStyle = "#000"; ctx.fillRect(x + 7, y + 4, 2, 3); ctx.fillRect(x + 18, y + 4, 2, 3);
+  } else if (o.kind === "bat") {
+    const y = o.y, t = Date.now() / 100, wingFlap = passed ? 0 : Math.sin(t) > 0 ? 1 : -1;
+    ctx.fillStyle = "#301040"; ctx.fillRect(x + 6, y + 4, 10, 8); ctx.fillRect(x + 8, y + 12, 6, 2); ctx.fillRect(x + 6, y, 3, 4); ctx.fillRect(x + 13, y, 3, 4);
+    ctx.fillStyle = "#ff0000"; ctx.fillRect(x + 7, y + 6, 2, 2); ctx.fillRect(x + 13, y + 6, 2, 2);
+    ctx.fillStyle = "#402060"; if (wingFlap > 0) { ctx.fillRect(x - 4, y - 2, 10, 6); ctx.fillRect(x + 16, y - 2, 10, 6); } else { ctx.fillRect(x - 4, y + 6, 10, 6); ctx.fillRect(x + 16, y + 6, 10, 6); }
+  } else {
+    const gy = GROUND_Y; ctx.fillStyle = C.spike; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x + i * 10, gy); ctx.lineTo(x + i * 10 + 5, gy - o.height); ctx.lineTo(x + i * 10 + 10, gy); ctx.fill(); } ctx.fillStyle = C.spikeDk; ctx.fillRect(x - 2, gy - 2, 34, 4);
+  }
+  ctx.fillStyle = passed ? "#909090" : "#ffb0b0"; ctx.font = "bold 8px monospace"; ctx.textAlign = "center"; ctx.fillText(o.note, x + 11, o.y - (o.kind === "spike" ? 8 : (o.kind === "bat" ? 8 : 12)));
+  if (!passed) { ctx.fillStyle = "#a0ffa0"; ctx.font = "bold 9px monospace"; ctx.fillText(o.kind === "bat" ? "可踩踏或跑贏" : "↑跳可繞過", x + 11, o.y - (o.kind === "spike" ? 20 : (o.kind === "bat" ? 20 : 24))); } ctx.textAlign = "left"; ctx.globalAlpha = 1;
 }
-
-function drawHero(ctx, h, cam) {
-  if (h.flash > 0 && Math.floor(h.flash / 4) % 2 === 0) return;
-  const x = Math.round(h.x - cam), y = Math.round(h.y);
-  const step = Math.floor(h.walkT) % 2;
-  ctx.save();
-  if (h.face < 0) { ctx.translate(x + h.w, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
-  ctx.fillStyle = C.heroCap; ctx.fillRect(x + 4, y, 16, 6); ctx.fillRect(x + 12, y - 3, 10, 5);
-  ctx.fillStyle = C.heroSkin; ctx.fillRect(x + 4, y + 6, 16, 8);
-  ctx.fillStyle = "#000"; ctx.fillRect(x + 14, y + 8, 2, 3);
-  ctx.fillStyle = C.hero; ctx.fillRect(x + 2, y + 14, 20, 12);
-  ctx.fillStyle = C.heroSkin; ctx.fillRect(x, y + 15, 4, 8); ctx.fillRect(x + 20, y + 15, 4, 8);
-  ctx.fillStyle = "#3050c0";
-  if (!h.onGround) { ctx.fillRect(x + 4, y + 26, 6, 6); ctx.fillRect(x + 14, y + 26, 6, 6); }
-  else if (step === 0) { ctx.fillRect(x + 3, y + 26, 6, 6); ctx.fillRect(x + 15, y + 26, 6, 6); }
-  else { ctx.fillRect(x + 6, y + 26, 6, 6); ctx.fillRect(x + 12, y + 26, 6, 6); }
-  ctx.restore();
-}
+function drawNPC(ctx, n, x, t) { if (x < -30 || x > W + 30) return; const bob = Math.floor(t / 20) % 2, y = GROUND_Y - 26 - bob; ctx.fillStyle = C.npc; ctx.fillRect(x, y, 22, 26); ctx.fillStyle = C.npcDk; ctx.fillRect(x, y + 26, 6, 4); ctx.fillRect(x + 16, y + 26, 6, 4); ctx.fillStyle = "#f0c090"; ctx.fillRect(x + 4, y + 4, 14, 10); ctx.fillStyle = "#000"; ctx.fillRect(x + 7, y + 7, 2, 3); ctx.fillRect(x + 13, y + 7, 2, 3); ctx.fillStyle = "#c04040"; ctx.fillRect(x + 8, y + 11, 6, 2); if (!n.cheered) { ctx.fillStyle = "#ffcc00"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center"; ctx.fillText(n.msg, x + 11, y - 8 + Math.sin(t * 0.05 + x) * 3); ctx.textAlign = "left"; } }
+function drawFlag(ctx, x) { if (x < -40 || x > W + 100) return; ctx.fillStyle = "#c0c0c0"; ctx.fillRect(x, GROUND_Y - 200, 6, 200); ctx.fillStyle = "#e0e000"; ctx.beginPath(); ctx.arc(x + 3, GROUND_Y - 200, 8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = C.hero; ctx.beginPath(); ctx.moveTo(x + 6, GROUND_Y - 190); ctx.lineTo(x + 50, GROUND_Y - 176); ctx.lineTo(x + 6, GROUND_Y - 162); ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = "bold 12px monospace"; ctx.fillText("★", x + 18, GROUND_Y - 172); ctx.fillStyle = "#404040"; ctx.fillRect(x - 20, GROUND_Y - 20, 48, 20); ctx.fillStyle = C.coin; ctx.font = "bold 9px monospace"; ctx.textAlign = "center"; ctx.fillText("終點", x + 3, GROUND_Y - 6); ctx.textAlign = "left"; }
+function drawHero(ctx, h, cam) { if (h.flash > 0 && Math.floor(h.flash / 4) % 2 === 0) return; const x = Math.round(h.x - cam), y = Math.round(h.y), step = Math.floor(h.walkT) % 2; ctx.save(); if (h.face < 0) { ctx.translate(x + h.w, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); } ctx.fillStyle = C.heroCap; ctx.fillRect(x + 4, y, 16, 6); ctx.fillRect(x + 12, y - 3, 10, 5); ctx.fillStyle = C.heroSkin; ctx.fillRect(x + 4, y + 6, 16, 8); ctx.fillStyle = "#000"; ctx.fillRect(x + 14, y + 8, 2, 3); ctx.fillStyle = C.hero; ctx.fillRect(x + 2, y + 14, 20, 12); ctx.fillStyle = C.heroSkin; ctx.fillRect(x, y + 15, 4, 8); ctx.fillRect(x + 20, y + 15, 4, 8); ctx.fillStyle = "#3050c0"; if (!h.onGround) { ctx.fillRect(x + 4, y + 26, 6, 6); ctx.fillRect(x + 14, y + 26, 6, 6); } else if (step === 0) { ctx.fillRect(x + 3, y + 26, 6, 6); ctx.fillRect(x + 15, y + 26, 6, 6); } else { ctx.fillRect(x + 6, y + 26, 6, 6); ctx.fillRect(x + 12, y + 26, 6, 6); } ctx.restore(); }
 
 const pixelBtn = { fontFamily: "'Courier New', monospace", fontWeight: 900, fontSize: 16, color: "#fff", padding: "14px 20px", border: "4px solid", borderRadius: 4, cursor: "pointer", letterSpacing: 2, textShadow: "2px 2px 0 #000", boxShadow: "0 4px 0 rgba(0,0,0,.5)" };
 const audioBtn = (on) => ({ fontFamily: "'Courier New', monospace", fontSize: 12, fontWeight: 700, color: on ? "#fcd800" : "#808080", background: "#000a", border: "2px solid " + (on ? "#fcd800" : "#606060"), borderRadius: 4, padding: "2px 7px", cursor: "pointer", textShadow: "1px 1px 0 #000" });
 const card = { background: "#221830", border: "4px solid " + C.brickDk, borderRadius: 6, padding: 24, boxShadow: "0 8px 24px rgba(0,0,0,.5)" };
-const overlay = { position: "absolute", inset: 0, background: "rgba(0,0,0,.72)", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 4 };
+const overlay = { position: "absolute", inset: 0, background: "rgba(0,0,0,.72)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 10, borderRadius: 4 };
 const panel = { textAlign: "center", padding: "28px 32px", background: "#1a1226", border: "4px solid " + C.coin, borderRadius: 6, maxWidth: 460 };
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
