@@ -23,7 +23,7 @@
     setTimeout(function () {
       if (typeof React === "undefined" || typeof ReactDOM === "undefined" || typeof Babel === "undefined") {
         document.getElementById("root").innerHTML =
-          '<div id="loading">⚠️ 無法載入必要程式庫<br><small>此頁需要網路連線以載入 React。請檢查網路後重新整理; 若在公司內網, 可能擋了外部程式庫。</small></div>';
+          '<div id="loading">無法載入必要程式庫<br><small>此頁需要網路連線以載入 React。請檢查網路。</small></div>';
       }
     }, 4000);
   });
